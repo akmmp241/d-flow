@@ -15,12 +15,13 @@
     "fix:lint": "turbo run fix:lint",
     "check": "turbo run check && pnpm check:branding",
     "check:branding": "node scripts/check-branding.mjs",
+    "test": "turbo run test",
     "test:branding": "node --test scripts/check-branding.test.mjs",
     "check:lint": "turbo run check:lint",
     "check:format": "turbo run check:format",
     "check:types": "turbo run check:types",
     "prepare": "husky",
-    "doctor": "npx react-doctor@latest"
+    "doctor": "pnpm exec react-doctor"
   },
   "devDependencies": {
     "husky": "catalog:",

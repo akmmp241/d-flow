@@ -6,6 +6,8 @@ import os
 import unittest
 from unittest import mock
 
+import pytest
+
 from plane.utils.otlp_endpoints import (
     get_otlp_endpoint,
     get_otlp_grpc_endpoint,
@@ -14,6 +16,7 @@ from plane.utils.otlp_endpoints import (
 )
 
 
+@pytest.mark.unit
 class OtlpEndpointsPrivacyDefaultTests(unittest.TestCase):
     def test_unset_otlp_endpoint_returns_empty_and_never_defaults_to_plane(self):
         with mock.patch.dict(os.environ, {}, clear=False):

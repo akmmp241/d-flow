@@ -4,6 +4,13 @@
 
 """Test Settings"""
 
+import os
+
+# Guarantee automated tests never export telemetry or crash reports externally,
+# even when local developer `.env` files define these variables.
+os.environ["OTLP_ENDPOINT"] = ""
+os.environ["SENTRY_DSN"] = ""
+
 from .common import *  # noqa
 
 DEBUG = True
