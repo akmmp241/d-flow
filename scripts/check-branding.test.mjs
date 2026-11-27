@@ -4,7 +4,7 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
-import { findViolationsInText } from "./check-branding.mjs";
+import { findViolationsInText, isScannableFile } from "./check-branding.mjs";
 
 test("flags disallowed Plane domains, emails, repo links, and twitter handles", () => {
   const sample = [
@@ -15,12 +15,12 @@ test("flags disallowed Plane domains, emails, repo links, and twitter handles", 
   ].join("\n");
 
   const violations = findViolationsInText("apps/web/app/root.tsx", sample, []);
-  const rules = violations.map((v) => v.rule);
+  const rules = new Set(violations.map((v) => v.rule));
 
-  assert.ok(rules.includes("plane-domain"));
-  assert.ok(rules.includes("plane-email"));
-  assert.ok(rules.includes("upstream-repository"));
-  assert.ok(rules.includes("twitter-handle"));
+  assert.ok(rules.has("plane-domain"));
+  assert.ok(rules.has("plane-email"));
+  assert.ok(rules.has("upstream-repository"));
+  assert.ok(rules.has("twitter-handle"));
 });
 
 test("allows factual upstream repository reference when allowlisted", () => {
@@ -31,13 +31,19 @@ test("allows factual upstream repository reference when allowlisted", () => {
     },
   ];
 
-  const violations = findViolationsInText(
-    "README.md",
-    "Forked from https://github.com/makeplane/plane\n",
-    allowlist
-  );
+  const violations = findViolationsInText("README.md", "Forked from https://github.com/makeplane/plane\n", allowlist);
   assert.equal(violations.length, 0);
 
   const emailViolations = findViolationsInText("README.md", "Email support@plane.so\n", allowlist);
   assert.ok(emailViolations.some((v) => v.rule === "plane-email"));
+});
+
+test("scans Dockerfile variants, env examples, and config files while skipping lockfiles and binaries", () => {
+  assert.equal(isScannableFile("apps/api/Dockerfile.dev"), true);
+  assert.equal(isScannableFile("apps/api/Dockerfile.api"), true);
+  assert.equal(isScannableFile("apps/api/.env.example"), true);
+  assert.equal(isScannableFile("apps/api/pytest.ini"), true);
+  assert.equal(isScannableFile("pnpm-lock.yaml"), false);
+  assert.equal(isScannableFile("apps/api/uv.lock"), false);
+  assert.equal(isScannableFile("docs/brand/logo.png"), false);
 });
