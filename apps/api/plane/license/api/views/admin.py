@@ -128,7 +128,8 @@ class InstanceAdminSignUpEndpoint(View):
         first_name = request.POST.get("first_name", False)
         last_name = request.POST.get("last_name", "")
         company_name = request.POST.get("company_name", "")
-        is_telemetry_enabled = request.POST.get("is_telemetry_enabled", True)
+        raw_telemetry = request.POST.get("is_telemetry_enabled", "False")
+        is_telemetry_enabled = str(raw_telemetry).strip().lower() in ("true", "1", "yes", "on")
 
         # return error if the email and password is not present
         if not email or not password or not first_name:

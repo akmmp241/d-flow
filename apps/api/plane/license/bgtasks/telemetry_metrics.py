@@ -84,8 +84,11 @@ def _collect_and_push_metrics() -> None:
     # Configure OTEL metrics (gRPC default, or HTTP if OTLP_METRICS_PROTOCOL=http)
     protocol = (os.environ.get("OTLP_METRICS_PROTOCOL") or "grpc").strip().lower()
     export_endpoint = get_otlp_grpc_endpoint() if protocol == "grpc" else get_otlp_http_metrics_url()
+    if not export_endpoint:
+        logger.debug("OTLP_ENDPOINT not configured, skipping metrics push")
+        return
 
-    service_name = os.environ.get("SERVICE_NAME", "plane-ce-api")
+    service_name = os.environ.get("SERVICE_NAME", "d-flow-api")
 
     # Create resource with instance identification for the collector
     resource = Resource.create({
