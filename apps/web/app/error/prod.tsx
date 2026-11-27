@@ -13,19 +13,14 @@ import DefaultLayout from "@/layouts/default-layout";
 
 const linkMap = [
   {
-    key: "mail_to",
-    label: "Contact Support",
-    value: "mailto:support@plane.so",
+    key: "issues",
+    label: "Report an Issue",
+    value: "https://github.com/akmmp241/d-flow/issues",
   },
   {
-    key: "status",
-    label: "Status Page",
-    value: "https://status.plane.so/",
-  },
-  {
-    key: "twitter_handle",
-    label: "@planepowers",
-    value: "https://x.com/planepowers",
+    key: "source",
+    label: "Source Code (AGPL-3.0)",
+    value: "https://github.com/akmmp241/d-flow",
   },
 ];
 
@@ -45,7 +40,7 @@ export function ProdErrorComponent({ onGoHome, onReload }: ProdErrorComponentPro
           assetKey="server-error"
           assetClassName="size-40"
           title="🚧 Looks like something went wrong!"
-          description="We track these errors automatically and working on getting things back up and running. If the problem persists feel free to contact us. In the meantime, try refreshing."
+          description="An unexpected error occurred in this d-flow instance. Try refreshing the page, or report the issue to your instance administrator or on GitHub."
           customButton={
             <div className="flex flex-col items-center gap-4">
               <div className="flex flex-wrap items-center justify-center gap-6">

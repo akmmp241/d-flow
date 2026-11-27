@@ -123,7 +123,7 @@ function WorkspaceInvitationPage() {
               align="center"
               assetKey="invalid-link"
               title="This invitation link is not active anymore."
-              description="Your workspace is where you'll create projects, collaborate on your work items, and organize different streams of work in your Plane account."
+              description="Your workspace is where you'll create projects, collaborate on your work items, and organize different streams of work in your d-flow account."
               customButton={
                 <div className="flex flex-col items-center gap-4">
                   <Button
@@ -138,16 +138,16 @@ function WorkspaceInvitationPage() {
                     <AnchorButton
                       variant="secondary"
                       size="md"
-                      href="https://github.com/makeplane"
+                      href="https://github.com/akmmp241/d-flow"
                       external
-                      label="Star us on GitHub"
+                      label="View d-flow on GitHub"
                     />
                     <AnchorButton
                       variant="secondary"
                       size="md"
-                      href="https://forum.plane.so"
+                      href="https://github.com/akmmp241/d-flow/issues"
                       external
-                      label="Join our community of active creators"
+                      label="Report an issue"
                     />
                     <AnchorButton
                       variant="secondary"
