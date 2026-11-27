@@ -67,6 +67,7 @@ pnpm-debug.log
 
 # Editor directories and files
 .idea
+.openidea
 *.suo
 *.ntvs*
 *.njsproj
@@ -110,6 +111,7 @@ build/
 .react-router/
 temp/
 scripts/
+!/scripts/
 !packages/i18n/scripts/
 
 # i18n auto-generated types (regenerated on every build)

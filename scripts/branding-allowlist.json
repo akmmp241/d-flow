@@ -1,0 +1,42 @@
+[
+  {
+    "pathPattern": "^(README\\.md|SECURITY\\.md|CONTRIBUTING\\.md|UPSTREAM_BASE\\.json|\\.github/ISSUE_TEMPLATE/config\\.yaml)$",
+    "rules": ["upstream-repository"],
+    "rationale": "Fork provenance, upstream attribution, security routing, and issue templates must factually identify makeplane/plane."
+  },
+  {
+    "pathPattern": "^FORK\\.md$",
+    "rules": ["upstream-repository", "plane-domain", "plane-email"],
+    "rationale": "FORK.md factually documents the upstream repository and historical replacements in the core-touch ledger."
+  },
+  {
+    "pathPattern": "^apps/web/components/license/modal/upgrade-modal\\.tsx$",
+    "rules": ["upstream-repository"],
+    "rationale": "The d-flow Open-Source Edition legal dialog carries a factual upstream attribution link to makeplane/plane."
+  },
+  {
+    "pathPattern": "^scripts/(check-branding\\.mjs|branding-allowlist\\.json)$",
+    "rules": ["plane-domain", "plane-email", "upstream-repository", "twitter-handle"],
+    "rationale": "The branding guard script and allowlist define the disallowed patterns themselves."
+  },
+  {
+    "pathPattern": "(^|/)tests?/|(^|/)__snapshots__/|\\.(test|spec)\\.",
+    "rules": ["plane-domain", "plane-email", "upstream-repository", "twitter-handle"],
+    "rationale": "Inherited unit/integration tests and fixtures retain upstream-shaped sample data."
+  },
+  {
+    "pathPattern": "^apps/web/components/inbox/sidebar/inbox-list-item\\.tsx$",
+    "rules": ["plane-domain", "plane-email"],
+    "rationale": "Legacy intake-bot email recognition is a compatibility identifier, not a public support address."
+  },
+  {
+    "pathPattern": "^apps/api/templates/emails/",
+    "rules": ["plane-domain", "plane-email", "upstream-repository", "twitter-handle"],
+    "rationale": "Transitional allowlist for inherited HTML email templates pending d-flow email template rebranding."
+  },
+  {
+    "pathPattern": "^(\\.claude/|\\.github/workflows/|deployments/|packages/i18n/|packages/services/|packages/utils/|packages/constants/src/(?!endpoints\\.ts$|metadata\\.ts$)|apps/api/plane/(?!utils/otlp_endpoints\\.py$|license/utils/instance_value\\.py$|license/management/commands/register_instance\\.py$|license/bgtasks/telemetry_metrics\\.py$|license/api/views/admin\\.py$)|apps/web/(?!app/root\\.tsx$|app/error/prod\\.tsx$|app/\\(all\\)/workspace-invitations/page\\.tsx$|app/\\(all\\)/\\[workspaceSlug\\]/\\(projects\\)/star-us-link\\.tsx$|components/account/terms-and-conditions\\.tsx$|components/core/page-title\\.tsx$|components/global/product-updates/footer\\.tsx$|components/instance/maintenance-message\\.tsx$|components/license/modal/upgrade-modal\\.tsx$|components/power-k/config/help-commands\\.ts$|components/workspace/sidebar/help-section/root\\.tsx$)|apps/admin/(?!app/root\\.tsx$|Dockerfile\\.admin$|app/\\(all\\)/\\(dashboard\\)/ai/form\\.tsx$|app/\\(all\\)/\\(dashboard\\)/general/form\\.tsx$|app/\\(all\\)/\\(dashboard\\)/sidebar-help-section\\.tsx$|components/instance/setup-form\\.tsx$)|apps/space/(?!README\\.md$|Dockerfile\\.space$|app/root\\.tsx$|app/error\\.tsx$|components/account/terms-and-conditions\\.tsx$|components/common/powered-by\\.tsx$))",
+    "rules": ["plane-domain", "plane-email", "upstream-repository", "twitter-handle"],
+    "rationale": "Transitional allowlist for upstream areas not yet rebranded; shrink these paths as remaining surfaces are migrated to d-flow."
+  }
+]
