@@ -1,0 +1,49 @@
+name: Branding & Legal Guard
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches:
+      - "preview"
+      - "master"
+      - "main"
+    types:
+      - "opened"
+      - "synchronize"
+      - "reopened"
+      - "ready_for_review"
+  push:
+    branches:
+      - "preview"
+      - "master"
+      - "main"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  branding-check:
+    name: check:branding & test:branding
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: .node-version
+
+      - name: Run branding guard tests
+        run: node --test scripts/check-branding.test.mjs
+
+      - name: Check repository for disallowed upstream branding
+        run: node scripts/check-branding.mjs
