@@ -6,8 +6,7 @@
 
 import React, { useState } from "react";
 import { observer } from "mobx-react";
-import { HelpOutline, PagesOutline, UserAltOutline } from "@makeplane/propel/icons";
-import { TALK_TO_SALES_URL } from "@plane/constants";
+import { Github, HelpOutline, PagesOutline } from "@makeplane/propel/icons";
 import { useTranslation } from "@plane/i18n";
 // ui
 import { Icon } from "@makeplane/propel/components/icon";
@@ -19,6 +18,11 @@ import { ProductUpdatesModal } from "@/components/global";
 import { PlaneVersionNumber } from "@/components/global/version-number";
 // hooks
 import { usePowerK } from "@/hooks/store/use-power-k";
+
+const DFLOW_DOCS_URL = "https://github.com/akmmp241/d-flow#readme";
+const DFLOW_REPO_URL = "https://github.com/akmmp241/d-flow";
+const DFLOW_LICENSE_URL = "https://github.com/akmmp241/d-flow/blob/preview/LICENSE.txt";
+const DFLOW_ISSUES_URL = "https://github.com/akmmp241/d-flow/issues";
 
 export const HelpMenuRoot = observer(function HelpMenuRoot() {
   // store hooks
@@ -58,19 +62,24 @@ export const HelpMenuRoot = observer(function HelpMenuRoot() {
           <MenuItem
             icon={<Icon icon={PagesOutline} tint="secondary" />}
             label={t("documentation")}
-            onClick={() => window.open("https://go.plane.so/p-docs", "_blank")}
+            onClick={() => window.open(DFLOW_DOCS_URL, "_blank", "noopener,noreferrer")}
           />
           <MenuItem
-            icon={<Icon icon={UserAltOutline} tint="secondary" />}
-            label={t("contact_sales")}
-            onClick={() => window.open(TALK_TO_SALES_URL, "_blank", "noopener,noreferrer")}
+            icon={<Icon icon={Github} tint="secondary" />}
+            label="Source Code (AGPL-3.0)"
+            onClick={() => window.open(DFLOW_REPO_URL, "_blank", "noopener,noreferrer")}
+          />
+          <MenuItem
+            icon={<Icon icon={PagesOutline} tint="secondary" />}
+            label="License & Legal"
+            onClick={() => window.open(DFLOW_LICENSE_URL, "_blank", "noopener,noreferrer")}
           />
           <MenuSeparator />
           <MenuItem label={t("keyboard_shortcuts")} onClick={() => toggleShortcutsListModal(true)} />
           <MenuItem label={t("whats_new")} onClick={() => setProductUpdatesModalOpen(true)} />
           <MenuItem
-            label="Forum"
-            onClick={() => window.open("https://forum.plane.so", "_blank", "noopener,noreferrer")}
+            label="Report an issue"
+            onClick={() => window.open(DFLOW_ISSUES_URL, "_blank", "noopener,noreferrer")}
           />
         </MenuContent>
       </Menu>

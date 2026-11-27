@@ -8,7 +8,14 @@ import { useTranslation } from "@plane/i18n";
 // ui
 import { Button } from "@makeplane/propel/components/button";
 import { DialogActions, DialogInfo } from "@makeplane/propel/components/dialog";
-import { PlaneLogo } from "@plane/blocks/icons";
+import { Icon } from "@makeplane/propel/components/icon";
+import { Github } from "@makeplane/propel/icons";
+
+const DFLOW_REPO_URL = "https://github.com/akmmp241/d-flow";
+const DFLOW_DOCS_URL = "https://github.com/akmmp241/d-flow#readme";
+const DFLOW_RELEASES_URL = "https://github.com/akmmp241/d-flow/releases";
+const DFLOW_ISSUES_URL = "https://github.com/akmmp241/d-flow/issues";
+const DFLOW_LICENSE_URL = "https://github.com/akmmp241/d-flow/blob/preview/LICENSE.txt";
 
 export function ProductUpdatesFooter() {
   const { t } = useTranslation();
@@ -17,10 +24,10 @@ export function ProductUpdatesFooter() {
       <DialogInfo>
         <div className="flex items-center gap-2">
           <a
-            href="https://go.plane.so/p-docs"
+            href={DFLOW_DOCS_URL}
             target="_blank"
             className="text-body-xs-regular text-secondary underline-offset-1 outline-none hover:text-primary hover:underline"
-            rel="noreferrer"
+            rel="noopener noreferrer"
           >
             {t("docs")}
           </a>
@@ -28,10 +35,10 @@ export function ProductUpdatesFooter() {
             <circle cx={1} cy={1} r={1} />
           </svg>
           <a
-            href="https://go.plane.so/p-changelog"
+            href={DFLOW_RELEASES_URL}
             target="_blank"
             className="text-body-xs-regular text-secondary underline-offset-1 outline-none hover:text-primary hover:underline"
-            rel="noreferrer"
+            rel="noopener noreferrer"
           >
             {t("full_changelog")}
           </a>
@@ -39,23 +46,23 @@ export function ProductUpdatesFooter() {
             <circle cx={1} cy={1} r={1} />
           </svg>
           <a
-            href="mailto:support@plane.so"
+            href={DFLOW_ISSUES_URL}
             target="_blank"
             className="text-body-xs-regular text-secondary underline-offset-1 outline-none hover:text-primary hover:underline"
-            rel="noreferrer"
+            rel="noopener noreferrer"
           >
-            {t("support")}
+            Issues
           </a>
           <svg viewBox="0 0 2 2" className="h-0.5 w-0.5 fill-current">
             <circle cx={1} cy={1} r={1} />
           </svg>
           <a
-            href="https://forum.plane.so"
+            href={DFLOW_LICENSE_URL}
             target="_blank"
             className="text-body-xs-regular text-secondary underline-offset-1 outline-none hover:text-primary hover:underline"
-            rel="noreferrer"
+            rel="noopener noreferrer"
           >
-            Forum
+            AGPL-3.0
           </a>
         </div>
       </DialogInfo>
@@ -64,11 +71,9 @@ export function ProductUpdatesFooter() {
         size="sm"
         stretch="auto"
         nativeButton={false}
-        render={
-          <a href="https://plane.so/pages" target="_blank" rel="noreferrer" aria-label={t("powered_by_plane_pages")} />
-        }
-        icon={<PlaneLogo className="h-4 w-auto text-primary" />}
-        label={t("powered_by_plane_pages")}
+        render={<a href={DFLOW_REPO_URL} target="_blank" rel="noopener noreferrer" aria-label="d-flow Source Code" />}
+        icon={<Icon icon={Github} />}
+        label="d-flow Source (AGPL-3.0)"
       />
     </DialogActions>
   );

@@ -15,32 +15,34 @@ import { Menu, MenuContent, MenuFooter, MenuLinkItem, MenuTrigger } from "@makep
 import { Tooltip } from "@makeplane/propel/components/tooltip";
 import {
   ArrowNarrowLeftOutline,
-  ChatOutline,
   Github,
   HelpOutline,
   NewTabOutline,
   PagesOutline,
 } from "@makeplane/propel/icons";
 import { cn } from "@plane/utils";
-import { ensureTrailingSlash } from "@/app/compat/next/helper";
 // hooks
 import { useInstance, useTheme } from "@/hooks/store";
-// assets
 
 const helpOptions = [
   {
     name: "Documentation",
-    href: "https://docs.plane.so/",
+    href: "https://github.com/akmmp241/d-flow#readme",
     Icon: PagesOutline,
   },
   {
-    name: "Join our Forum",
-    href: "https://forum.plane.so",
-    Icon: ChatOutline,
+    name: "Source Code (AGPL-3.0)",
+    href: "https://github.com/akmmp241/d-flow",
+    Icon: Github,
+  },
+  {
+    name: "License (AGPL-3.0)",
+    href: "https://github.com/akmmp241/d-flow/blob/preview/LICENSE.txt",
+    Icon: PagesOutline,
   },
   {
     name: "Report a bug",
-    href: "https://github.com/makeplane/plane/issues/new/choose",
+    href: "https://github.com/akmmp241/d-flow/issues/new/choose",
     Icon: Github,
   },
 ];
@@ -64,14 +66,14 @@ export const AdminSidebarHelpSection = observer(function AdminSidebarHelpSection
       })}
     >
       {isSidebarCollapsed ? (
-        <Tooltip label="Redirect to Plane" side="right">
+        <Tooltip label="Open d-flow" side="right">
           <IconButton
             variant="secondary"
             size="md"
-            aria-label="Redirect to Plane"
+            aria-label="Open d-flow"
             showTooltip={false}
             nativeButton={false}
-            render={<a href={redirectionLink} aria-label="Redirect to Plane" />}
+            render={<a href={redirectionLink} aria-label="Open d-flow" />}
             icon={<Icon icon={NewTabOutline} />}
           />
         </Tooltip>
@@ -81,9 +83,9 @@ export const AdminSidebarHelpSection = observer(function AdminSidebarHelpSection
           size="sm"
           stretch="auto"
           nativeButton={false}
-          render={<a href={redirectionLink} aria-label="Redirect to Plane" />}
+          render={<a href={redirectionLink} aria-label="Open d-flow" />}
           icon={<Icon icon={NewTabOutline} />}
-          label="Redirect to Plane"
+          label="Open d-flow"
         />
       )}
       <div className={cn("flex items-center gap-1", isSidebarCollapsed ? "flex-col" : "ml-auto")}>
@@ -112,7 +114,7 @@ export const AdminSidebarHelpSection = observer(function AdminSidebarHelpSection
             {helpOptions.map(({ name, Icon: HelpIcon, href }) => (
               <MenuLinkItem
                 key={name}
-                href={ensureTrailingSlash(href)}
+                href={href}
                 external
                 target="_blank"
                 label={name}

@@ -8,18 +8,26 @@ type Props = {
   isSignUp?: boolean;
 };
 
+const LEGAL_LINKS = {
+  license: "https://github.com/akmmp241/d-flow/blob/preview/LICENSE.txt",
+  sourceCode: "https://github.com/akmmp241/d-flow",
+} as const;
+
 export function TermsAndConditions(props: Props) {
   const { isSignUp = false } = props;
   return (
     <span className="flex items-center justify-center py-6">
       <p className="text-center text-body-xs-regular whitespace-pre-line text-secondary">
-        {isSignUp ? "By creating an account" : "By signing in"}, you agree to our{" \n"}
-        <a href="https://plane.so/legals/terms-and-conditions" target="_blank" rel="noopener noreferrer">
-          <span className="text-body-xs-medium underline hover:cursor-pointer">Terms of Service</span>
-        </a>{" "}
-        and{" "}
-        <a href="https://plane.so/legals/privacy-policy" target="_blank" rel="noopener noreferrer">
-          <span className="text-body-xs-medium underline hover:cursor-pointer">Privacy Policy</span>
+        {isSignUp
+          ? "By creating an account, you are accessing a self-hosted d-flow instance (Doscom)."
+          : "By signing in, you are accessing a self-hosted d-flow instance (Doscom)."}
+        {"\nLicensed under "}
+        <a href={LEGAL_LINKS.license} target="_blank" rel="noopener noreferrer">
+          <span className="text-body-xs-medium underline hover:cursor-pointer">AGPL-3.0-only</span>
+        </a>
+        {" · "}
+        <a href={LEGAL_LINKS.sourceCode} target="_blank" rel="noopener noreferrer">
+          <span className="text-body-xs-medium underline hover:cursor-pointer">Source Code</span>
         </a>
         {"."}
       </p>
