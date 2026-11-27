@@ -55,6 +55,28 @@ jobs:
         working-directory: apps/api
         run: uv run --no-sync ruff check .
 
+      # Guard against unmarked files under plane/tests/unit/ being silently skipped by `pytest -m unit`.
+      - name: Verify unit test markers
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, sys
+
+          unit_dir = pathlib.Path("apps/api/plane/tests/unit")
+          missing = []
+          for path in sorted(unit_dir.rglob("test_*.py")):
+              content = path.read_text(encoding="utf-8", errors="ignore")
+              if not re.search(r"pytest\.mark\.unit\b", content):
+                  missing.append(str(path))
+
+          if missing:
+              print("Unit test file(s) missing @pytest.mark.unit marker:", file=sys.stderr)
+              for m in missing:
+                  print(f"  - {m}", file=sys.stderr)
+              sys.exit(1)
+
+          print("All unit test files declare pytest.mark.unit.")
+          PY
+
   unit-tests-api:
     name: Unit Tests API
     runs-on: ubuntu-latest

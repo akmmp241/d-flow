@@ -1,0 +1,60 @@
+name: API Integration, Contract & Migration Tests
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Nightly full backend integration run at 03:00 UTC
+    - cron: "0 3 * * *"
+  push:
+    branches:
+      - "preview"
+    paths:
+      - "apps/api/**"
+      - "docker-compose-test.yml"
+      - ".github/workflows/api-integration-tests.yml"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  migration-apply:
+    name: Apply Django Migrations (Postgres)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Prepare test environment
+        run: cp apps/api/.env.example apps/api/.env
+
+      - name: Apply migrations against fresh Postgres
+        run: docker compose -f docker-compose-test.yml run --rm --build api-tests python manage.py migrate --noinput
+
+      - name: Tear down test stack
+        if: always()
+        run: docker compose -f docker-compose-test.yml down -v
+
+  contract-and-smoke-tests:
+    name: Contract & Smoke Tests API
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Prepare test environment
+        run: cp apps/api/.env.example apps/api/.env
+
+      - name: Run API contract and smoke tests
+        run: docker compose -f docker-compose-test.yml run --rm --build api-tests pytest -m "contract or smoke" -n auto
+
+      - name: Tear down test stack
+        if: always()
+        run: docker compose -f docker-compose-test.yml down -v
