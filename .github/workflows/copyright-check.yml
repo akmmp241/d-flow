@@ -1,45 +1,92 @@
-name: Copy Right Check
+name: Copyright & License Check
 
 on:
-    workflow_dispatch:
-    pull_request:
-        branches:
-            - "preview"
-        types:
-            - "opened"
-            - "synchronize"
-            - "ready_for_review"
-            - "review_requested"
-            - "reopened"
+  workflow_dispatch:
+  pull_request:
+    branches:
+      - "preview"
+      - "master"
+      - "main"
+    types:
+      - "opened"
+      - "synchronize"
+      - "ready_for_review"
+      - "review_requested"
+      - "reopened"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
 
 jobs:
-    license-check:
-        name: Copy Right Check
-        runs-on: ubuntu-latest
-        steps:
-            - name: Checkout repository
-              uses: actions/checkout@v6
+  license-check:
+    name: Copyright & SPDX AGPL-3.0-only Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft == false
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
 
-            - name: Set up Go
-              uses: actions/setup-go@v6
-              with:
-                  go-version: "1.22"
+      - name: Set up Go
+        uses: actions/setup-go@v6
+        with:
+          go-version: "1.22"
 
-            - name: Install addlicense
-              run: |
-                  go install github.com/google/addlicense@latest
-                  echo "$(go env GOPATH)/bin" >> $GITHUB_PATH
+      - name: Install addlicense (pinned)
+        run: |
+          go install github.com/google/addlicense@v1.1.1
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
 
-            - name: Check Copyright For Python Files
-              run: |
-                  set -e
-                  echo "Running copyright check..."
-                  addlicense -check -f COPYRIGHT.txt -ignore "**/migrations/**" $(git ls-files '*.py')
-                  echo "Copyright check passed."
+      - name: Check Copyright For Python Files
+        run: |
+          set -euo pipefail
+          git ls-files -z '*.py' | xargs -0 -r addlicense -check -f COPYRIGHT.txt -ignore "**/migrations/**"
 
-            - name: Check Copyright For TypeScript Files
-              run: |
-                  set -e
-                  echo "Running copyright check..."
-                  addlicense -check -f COPYRIGHT.txt -ignore "**/*.config.ts" -ignore "**/*.d.ts" $(git ls-files '*.ts' '*.tsx')
-                  echo "Copyright check passed."
+      - name: Check Copyright For TypeScript & MJS Files
+        run: |
+          set -euo pipefail
+          git ls-files -z '*.ts' '*.tsx' '*.mjs' | xargs -0 -r addlicense -check -f COPYRIGHT.txt -ignore "**/*.config.ts" -ignore "**/*.d.ts"
+
+      - name: Verify SPDX AGPL-3.0-only & Dual Copyright Policy
+        run: |
+          python3 - <<'PY'
+          import fnmatch
+          import subprocess
+          import sys
+
+          VALID_COPYRIGHTS = (
+              "Copyright (c) 2023-present Plane Software, Inc. and contributors",
+              "Copyright (c) 2026-present Doscom (Dinus Open Source Community) and contributors",
+          )
+          SPDX = "SPDX-License-Identifier: AGPL-3.0-only"
+
+          files = subprocess.check_output(
+              ["git", "ls-files", "-z", "*.py", "*.ts", "*.tsx", "*.mjs"]
+          ).decode("utf-8").split("\0")
+
+          errors = []
+          for f in files:
+              if not f:
+                  continue
+              if fnmatch.fnmatch(f, "*/migrations/*") or f.endswith(".config.ts") or f.endswith(".d.ts"):
+                  continue
+              with open(f, "r", encoding="utf-8", errors="ignore") as fh:
+                  head = "".join(fh.readline() for _ in range(10))
+              if SPDX not in head:
+                  errors.append(f"{f}: missing '{SPDX}'")
+              if not any(c in head for c in VALID_COPYRIGHTS):
+                  errors.append(f"{f}: missing recognized Plane or Doscom copyright notice")
+
+          if errors:
+              print("\n".join(errors), file=sys.stderr)
+              print(f"Found {len(errors)} copyright/SPDX violation(s).", file=sys.stderr)
+              sys.exit(1)
+
+          print("SPDX AGPL-3.0-only and dual copyright check passed.")
+          PY

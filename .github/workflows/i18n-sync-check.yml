@@ -31,18 +31,19 @@ jobs:
     name: check:sync
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    if: github.event_name == 'push' || github.event.pull_request.draft == false
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
         with:
           fetch-depth: 1
           filter: blob:none
+          persist-credentials: false
 
       - name: Set up Node.js
         uses: actions/setup-node@v6
         with:
-          node-version: "22.22.0"
+          node-version-file: .node-version
 
       - name: Enable Corepack and pnpm
         run: corepack enable pnpm

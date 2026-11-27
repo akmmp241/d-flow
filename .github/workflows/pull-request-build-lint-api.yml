@@ -13,21 +13,27 @@ on:
       - "reopened"
     paths:
       - "apps/api/**"
+      - "docker-compose-test.yml"
+      - ".github/workflows/pull-request-build-lint-api.yml"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
+
+permissions:
+  contents: read
 
 jobs:
   lint-api:
     name: Lint API
     runs-on: ubuntu-latest
     timeout-minutes: 25
-    if: |
-      github.event.pull_request.draft == false &&
-      github.event.pull_request.requested_reviewers != null
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft == false
     steps:
       - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
       - name: Set up uv
         uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
         with:
@@ -37,12 +43,34 @@ jobs:
           python-version: "3.12.12"
           enable-cache: true
           cache-dependency-glob: "apps/api/uv.lock"
+
       # Only the dev group (ruff) is needed to lint. --locked still fails the
       # job if uv.lock is out of date with pyproject.toml.
       - name: Install API Dependencies
         working-directory: apps/api
         run: uv sync --locked --only-group dev
+
       # No --fix: fixable violations must fail the job, not be rewritten on the runner.
       - name: Lint apps/api
         working-directory: apps/api
         run: uv run --no-sync ruff check .
+
+  unit-tests-api:
+    name: Unit Tests API
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft == false
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Prepare test environment
+        run: cp apps/api/.env.example apps/api/.env
+
+      - name: Run API unit tests
+        run: docker compose -f docker-compose-test.yml run --rm --build api-tests pytest -m unit
+
+      - name: Tear down test stack
+        if: always()
+        run: docker compose -f docker-compose-test.yml down -v
