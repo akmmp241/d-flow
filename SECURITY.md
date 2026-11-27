@@ -1,42 +1,32 @@
 # Security policy
 
-This document outlines the security protocols and vulnerability reporting guidelines for the Plane project. Ensuring the security of our systems is a top priority, and while we work diligently to maintain robust protection, vulnerabilities may still occur. We highly value the community’s role in identifying and reporting security concerns to uphold the integrity of our systems and safeguard our users.
+d-flow is an independent fork of [Plane](https://github.com/makeplane/plane) maintained
+by Doscom (Dinus Open Source Community). d-flow vulnerabilities should not be sent to
+Plane's security contact unless the issue has also been confirmed in upstream Plane.
 
 ## Reporting a vulnerability
 
-If you have identified a security vulnerability, report it privately through [GitHub's private vulnerability reporting](https://github.com/makeplane/plane/security/advisories/new) or submit your findings to [security@plane.so](mailto:security@plane.so). Do not open a public issue or pull request for it.
-Ensure your report includes all relevant information needed for us to reproduce and assess the issue. Include the IP address or URL of the affected system.
+Report security vulnerabilities privately through
+[GitHub Private Vulnerability Reporting](https://github.com/akmmp241/d-flow/security/advisories/new).
+Do not open a public issue or pull request for security vulnerabilities.
 
-To ensure a responsible and effective disclosure process, please adhere to the following:
+Include the affected branch or commit, impact, minimal reproduction steps, and any
+proposed mitigation. Remove unrelated secrets and personal data from your report.
 
-- Maintain confidentiality and refrain from publicly disclosing the vulnerability until we have had the opportunity to investigate and address the issue.
-- Refrain from running automated vulnerability scans on our infrastructure or dashboard without prior consent. Contact us to set up a sandbox environment if necessary.
-- Do not exploit any discovered vulnerabilities for malicious purposes, such as accessing or altering user data.
-- Do not engage in physical security attacks, social engineering, distributed denial of service (DDoS) attacks, spam campaigns, or attacks on third-party applications as part of your vulnerability testing.
+If the vulnerability also reproduces on an unmodified upstream Plane build, report it
+separately according to
+[Plane's security policy](https://github.com/makeplane/plane/blob/preview/SECURITY.md).
 
-## Out of scope
+Please keep findings confidential until a fix is available. Do not access or alter data
+beyond what is necessary for a proof of concept, and do not run disruptive tests,
+automated vulnerability scans against systems you do not own, social engineering, spam,
+or denial-of-service attacks.
 
-While we appreciate all efforts to assist in improving our security, please note that the following types of vulnerabilities are considered out of scope:
+## Scope
 
-- Vulnerabilities requiring man-in-the-middle (MITM) attacks or physical access to a user’s device.
-- Content spoofing or text injection issues without a clear attack vector or the ability to modify HTML/CSS.
-- Issues related to email spoofing.
-- Missing DNSSEC, CAA, or CSP headers.
-- Absence of secure or HTTP-only flags on non-sensitive cookies.
+In scope is code maintained in this repository, including d-flow-specific features,
+configuration, and customizations.
 
-## Our commitment
-
-At Plane, we are committed to maintaining transparent and collaborative communication throughout the vulnerability resolution process. Here's what you can expect from us:
-
-- **Response Time** <br/>
-  We will acknowledge receipt of your vulnerability report within three business days and provide an estimated timeline for resolution.
-- **Legal Protection** <br/>
-  We will not initiate legal action against you for reporting vulnerabilities, provided you adhere to the reporting guidelines.
-- **Confidentiality** <br/>
-  Your report will be treated with confidentiality. We will not disclose your personal information to third parties without your consent.
-- **Recognition** <br/>
-  With your permission, we are happy to publicly acknowledge your contribution to improving our security once the issue is resolved.
-- **Timely Resolution** <br/>
-  We are committed to working closely with you throughout the resolution process, providing timely updates as necessary. Our goal is to address all reported vulnerabilities swiftly, and we will actively engage with you to coordinate a responsible disclosure once the issue is fully resolved.
-
-We appreciate your help in ensuring the security of our platform. Your contributions are crucial to protecting our users and maintaining a secure environment. Thank you for working with us to keep Plane safe.
+Reports about upstream dependencies must demonstrate a concrete impact on d-flow.
+Findings that require physical access, a man-in-the-middle position, or attacks against
+unrelated third-party deployments are out of scope.

@@ -1,0 +1,115 @@
+# d-flow — fork maintenance guide
+
+## Project origins & independence
+
+d-flow is an independent, community-driven fork of
+[makeplane/plane](https://github.com/makeplane/plane) (`AGPL-3.0-only`), originally
+developed by Plane Software, Inc. and its contributors. It has been modified and
+independently maintained by **Doscom (Dinus Open Source Community)** since November
+2026. We acknowledge and appreciate the work of the original Plane developers and
+contributors.
+
+d-flow is not affiliated with, endorsed by, or officially supported by Plane Software,
+Inc. "Plane" and the Plane logo are trademarks of Plane Software, Inc.
+
+## Fork vision & architectural principles
+
+d-flow is tailored for small-to-medium organizations and communities (such as teams of
+under ~50 members) that prioritize operational simplicity and maintainability over
+enterprise complexity:
+
+- **Simplicity over feature completeness:** focus on core workflows and remove
+  unnecessary complexity.
+- **Fewer infrastructure dependencies:** prefer consolidating services (for example,
+  evaluating broker consolidation and optional services) to keep self-hosting lightweight.
+- **Prefer existing technologies & modular monolith:** retain Django and React,
+  organizing responsibilities through modules rather than unnecessary new services.
+- **Self-hosting first & operational simplicity:** installation, upgrades, backups, and
+  restores should remain straightforward.
+- **Avoid premature scaling & unnecessary abstractions:** design for real operational
+  needs and measure before optimizing.
+- **Security & privacy by default:** simplification must never weaken security, and
+  vendor telemetry should be controllable / disabled by default.
+
+## Fork isolation strategy
+
+To keep upstream synchronizations low-friction and auditable, isolate fork-specific code
+wherever practical:
+
+- **Backend extensions** should live in dedicated extension modules (for example,
+  `apps/api/plane/ext/` with isolated models, migrations, serializers, views, and URLs)
+  rather than invasive edits to upstream Django apps.
+- **Frontend extensions** should prefer the community-edition overlay (`apps/web/ce/`)
+  and existing extension points before modifying upstream core components.
+- **Core edits** to upstream-owned files should remain minimal, append-only where
+  possible, and recorded in the core-touch ledger below.
+
+## Syncing with upstream
+
+Upstream provenance is recorded in [`UPSTREAM_BASE.json`](UPSTREAM_BASE.json).
+
+```sh
+git remote add upstream https://github.com/makeplane/plane.git   # once
+git fetch upstream
+git merge upstream/preview       # merge, never rebase — fork history is published
+```
+
+After every upstream sync:
+
+1. Update `revision`, `package_version`, and `synced_at` in `UPSTREAM_BASE.json`.
+2. Walk the core-touch ledger below and verify every fork touchpoint still applies.
+3. Confirm that no upstream branding, support links, or Plane-owned contacts crept back
+   into fork-owned public documents (`README.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`,
+   `CONTRIBUTING.md`, `CODEOWNERS`, `.github/ISSUE_TEMPLATE/`, `package.json`, `setup.sh`).
+4. Run repository checks (`pnpm check`, backend lint/tests) before merging.
+
+## Commit conventions
+
+Use Conventional Commits (`type(scope): message`). Keep commit history clean and
+auditable for both upstream syncs and fork-specific changes.
+
+## Licensing & copyright headers
+
+The whole work is licensed under the **GNU Affero General Public License v3.0 only**
+(`AGPL-3.0-only`). See [`LICENSE.txt`](LICENSE.txt) for the complete license text, which
+must remain verbatim.
+
+Follow these two copyright-header rules across the repository (see also
+[`COPYRIGHT_CHECK.md`](COPYRIGHT_CHECK.md)):
+
+- **Upstream files (including ones modified by d-flow):** keep the original
+  `Copyright (c) 2023-present Plane Software, Inc. and contributors` notice from
+  [`COPYRIGHT.txt`](COPYRIGHT.txt) intact — AGPL-3.0 requires preserving existing
+  copyright and license notices, and removing them would violate the license.
+- **Fork-authored files (new files created specifically for d-flow):** use the Doscom
+  copyright header with the same `SPDX-License-Identifier: AGPL-3.0-only` tag:
+
+  ```text
+  Copyright (c) 2026-present Doscom (Dinus Open Source Community) and contributors
+  SPDX-License-Identifier: AGPL-3.0-only
+  See the LICENSE.txt file for details.
+  ```
+
+"Plane" appearing in retained copyright notices, license files, historical upstream
+references, and internal module paths (`apps/api/plane/...`, `@plane/*`) is factual
+attribution or internal technical naming, not trademark use. Public product branding,
+documentation, support routing, and user-facing surfaces must clearly identify the
+product as **d-flow** by **Doscom** and avoid implying endorsement by or affiliation
+with Plane Software, Inc.
+
+## Core-touch ledger
+
+Every fork edit to an upstream-owned file is listed here so upstream merges can be
+reviewed systematically.
+
+| #   | File                                                                                                               | Phase        | Nature                                                                                                                                       |
+| --- | ------------------------------------------------------------------------------------------------------------------ | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | `README.md`                                                                                                        | Fork setup   | Replace upstream Plane marketing README with d-flow identity, Doscom attribution, non-affiliation/trademark notice, and fork documentation   |
+| 2   | `SECURITY.md`                                                                                                      | Fork setup   | Replace Plane security contact with d-flow GitHub Private Vulnerability Reporting and upstream Plane separation notice                       |
+| 3   | `CODE_OF_CONDUCT.md`                                                                                               | Fork setup   | Scope Code of Conduct to d-flow and replace upstream enforcement email (`squawk@plane.so`) with d-flow maintainer contact via GitHub Issues  |
+| 4   | `CONTRIBUTING.md`                                                                                                  | Fork setup   | Route issues, PRs, and clone URLs to `akmmp241/d-flow`; document dual copyright-header policy and upstream Plane issue routing               |
+| 5   | `COPYRIGHT_CHECK.md`                                                                                               | Fork setup   | Document dual copyright-header rules (preserve upstream `COPYRIGHT.txt` on upstream files; use Doscom header on new fork-authored files)     |
+| 6   | `CODEOWNERS`                                                                                                       | Fork setup   | Replace upstream Plane team owners with d-flow maintainer (`@akmmp241`)                                                                      |
+| 7   | `.github/ISSUE_TEMPLATE/config.yaml`, `.github/ISSUE_TEMPLATE/--bug-report.yaml`, `.github/ISSUE_TEMPLATE/--feature-request.yaml` | Fork setup | Remove upstream Plane support links, assignees, and Cloud/Commercial options; route security advisories to d-flow and upstream bugs to Plane |
+| 8   | `package.json`                                                                                                     | Fork setup   | Update root `name`, `description`, and `repository` to d-flow while preserving `license: "AGPL-3.0"` and upstream `version`                  |
+| 9   | `setup.sh`                                                                                                         | Fork setup   | Replace Plane banner and upstream repository help link with d-flow development setup branding and `akmmp241/d-flow` issues link              |

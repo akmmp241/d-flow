@@ -1,4 +1,6 @@
-# Contributor Covenant Code of Conduct
+# d-flow Code of Conduct
+
+This Code of Conduct applies to d-flow's repository and Doscom project spaces.
 
 ## Our Pledge
 
@@ -58,10 +60,10 @@ representative at an online or offline event.
 
 ## Enforcement
 
-Instances of abusive, harassing, or otherwise unacceptable behavior may be
-reported to the community leaders responsible for enforcement at
-squawk@plane.so.
-All complaints will be reviewed and investigated promptly and fairly.
+To report abusive, harassing, or otherwise unacceptable behavior, open a
+[GitHub issue](https://github.com/akmmp241/d-flow/issues) requesting maintainer
+contact. Do not include sensitive incident details in the public issue. Reports
+will be reviewed and handled as promptly and fairly as the project can provide.
 
 All community leaders are obligated to respect the privacy and security of the
 reporter of any incident.

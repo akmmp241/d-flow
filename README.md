@@ -1,167 +1,102 @@
-<br /><br />
-
 <p align="center">
-<a href="https://plane.so">
-  <img src="https://media.docs.plane.so/logo/plane_github_readme.png" alt="Plane Logo" width="400">
-</a>
-</p>
-<p align="center"><b>Modern project management for all teams</b></p>
-
-<p align="center">
-    <a href="https://plane.so/"><b>Website</b></a> •
-    <a href="https://forum.plane.so"><b>Forum</b></a> •
-    <a href="https://x.com/planepowers"><b>X</b></a> •
-    <a href="https://docs.plane.so/"><b>Documentation</b></a>
+  <a href="./LICENSE.txt"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue.svg" alt="License: AGPL-3.0" /></a>
+  <a href="https://github.com/akmmp241/d-flow/issues"><img src="https://img.shields.io/badge/contributions-welcome-brightgreen.svg" alt="Contributions welcome" /></a>
 </p>
 
-<p>
-    <a href="https://app.plane.so/#gh-light-mode-only" target="_blank">
-      <img
-        src="https://media.docs.plane.so/GitHub-readme/github-top.webp"
-        alt="Plane Screens"
-        width="100%"
-      />
-    </a>
-</p>
+# d-flow
 
-Meet [Plane](https://plane.so/), an open-source project management tool to track issues, run ~sprints~ cycles, and manage product roadmaps without the chaos of managing the tool itself. 🧘‍♀️
+Simplicity-first, self-hosted project management by **Doscom (Dinus Open Source Community)**.
 
-> Plane is evolving every day. Your suggestions, ideas, and reported bugs help us immensely. Do not hesitate to join in the conversation on [Forum](https://forum.plane.so) or raise a GitHub issue. We read everything and respond to most.
+d-flow is built for small-to-medium organizations and communities that want a
+straightforward, low-overhead project management platform with fewer infrastructure
+dependencies and high maintainability.
 
-## 🚀 Installation
+## Project origins
 
-Getting started with Plane is simple. Choose the setup that works best for you:
+This project is an independent, community-driven fork of
+[Plane](https://github.com/makeplane/plane), originally developed by Plane Software,
+Inc. and its contributors.
 
-- **Plane Cloud**
-  Sign up for a free account on [Plane Cloud](https://app.plane.so)—it's the fastest way to get up and running without worrying about infrastructure.
+d-flow has been modified and independently maintained by Doscom (Dinus Open Source
+Community) since November 2026, with the goal of building an accessible, simplified,
+and community-oriented open-source project management platform.
 
-- **Self-host Plane**
-  Prefer full control over your data and infrastructure? Install and run Plane on your own servers. Follow our detailed [deployment guides](https://developers.plane.so/self-hosting/overview) to get started.
+We acknowledge and appreciate the work of the original Plane developers and
+contributors.
 
-| Installation methods | Docs link                                                                                                                                                                               |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Docker               | [![Docker](https://img.shields.io/badge/docker-%230db7ed.svg?style=for-the-badge&logo=docker&logoColor=white)](https://developers.plane.so/self-hosting/methods/docker-compose)         |
-| Kubernetes           | [![Kubernetes](https://img.shields.io/badge/kubernetes-%23326ce5.svg?style=for-the-badge&logo=kubernetes&logoColor=white)](https://developers.plane.so/self-hosting/methods/kubernetes) |
-| All-in-one Docker    | [deployments/aio/community](./deployments/aio/community/README.md) · [docs](https://developers.plane.so/self-hosting/methods/docker-aio)                                                |
+## Independence
 
-`Instance admins` can configure instance settings with [God mode](https://developers.plane.so/self-hosting/govern/instance-admin).
+> [!IMPORTANT]
+> This project is independently developed and maintained by Doscom (Dinus Open Source
+> Community). It is not affiliated with, endorsed by, or officially supported by Plane
+> Software, Inc.
+>
+> "Plane" and the Plane logo are trademarks of Plane Software, Inc.
 
-## 🌟 Features
+## Development quick start
 
-- **Work Items**
-  Efficiently create and manage tasks with a robust rich text editor that supports file uploads. Enhance organization and tracking by adding sub-properties and referencing related issues.
+### Requirements
 
-- **Cycles**
-  Maintain your team’s momentum with Cycles. Track progress effortlessly using burn-down charts and other insightful tools.
+- Docker Engine with Docker Compose (`docker-compose-local.yml` runs the API, workers,
+  Postgres, Valkey, RabbitMQ, and S3-compatible object storage)
+- Node.js 22.22.0 or newer (pinned in `.node-version` and `.mise.toml`)
+- Corepack (`corepack enable pnpm`; version pinned in `package.json`)
+- Python 3.12 and [uv](https://docs.astral.sh/uv/) (only needed to run the API outside Docker)
+- At least 12 GB of RAM recommended for the complete local stack
 
-- **Modules**
-  Simplify complex projects by dividing them into smaller, manageable modules.
+Clone the repository and prepare the local environment:
 
-- **Views**
-  Customize your workflow by creating filters to display only the most relevant issues. Save and share these views with ease.
+```sh
+git clone https://github.com/akmmp241/d-flow.git
+cd d-flow
+./setup.sh
+```
 
-- **Pages**
-  Capture and organize ideas using Plane Pages, complete with AI capabilities and a rich text editor. Format text, insert images, add hyperlinks, or convert your notes into actionable items.
+Start the local infrastructure, then start the application development servers:
 
-- **Analytics**
-  Access real-time insights across all your Plane data. Visualize trends, remove blockers, and keep your projects moving forward.
+```sh
+docker compose -f docker-compose-local.yml up -d
+pnpm dev
+```
 
-## 🛠️ Local development
+Local services after startup:
 
-See [CONTRIBUTING](./CONTRIBUTING.md)
+- Web: <http://localhost:3000>
+- Admin (God mode): <http://localhost:3001/god-mode/>
+- Space: <http://localhost:3002>
+- Live: <http://localhost:3100>
+- API: <http://localhost:8000>
 
-## ⚙️ Built with
+For repository commands, testing expectations, and the contribution workflow, see
+[CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md).
 
-[![React Router](https://img.shields.io/badge/-React%20Router-CA4245?logo=react-router&style=for-the-badge&logoColor=white)](https://reactrouter.com/)
-[![Django](https://img.shields.io/badge/Django-092E20?style=for-the-badge&logo=django&logoColor=green)](https://www.djangoproject.com/)
-[![Node JS](https://img.shields.io/badge/node.js-339933?style=for-the-badge&logo=Node.js&logoColor=white)](https://nodejs.org/en)
+## Fork architecture and upstream relationship
 
-## 📸 Screenshots
+d-flow prioritizes simplicity over feature completeness, keeps fork-specific changes
+auditable, and tracks every edit to upstream-owned files in a core-touch ledger.
 
-  <p>
-    <a href="https://plane.so" target="_blank">
-      <img
-        src="https://media.docs.plane.so/GitHub-readme/github-work-items.webp"
-        alt="Plane Views"
-        width="100%"
-      />
-    </a>
-  </p>
-  <p>
-    <a href="https://plane.so" target="_blank">
-      <img
-        src="https://media.docs.plane.so/GitHub-readme/github-cycles.webp"
-        width="100%"
-      />
-    </a>
-  </p>
-  <p>
-    <a href="https://plane.so" target="_blank">
-      <img
-        src="https://media.docs.plane.so/GitHub-readme/github-modules.webp"
-        alt="Plane Cycles and Modules"
-        width="100%"
-      />
-    </a>
-  </p>
-  <p>
-    <a href="https://plane.so" target="_blank">
-      <img
-        src="https://media.docs.plane.so/GitHub-readme/github-views.webp"
-        alt="Plane Analytics"
-        width="100%"
-      />
-    </a>
-  </p>
-   <p>
-    <a href="https://plane.so" target="_blank">
-      <img
-        src="https://media.docs.plane.so/GitHub-readme/github-analytics.webp"
-        alt="Plane Pages"
-        width="100%"
-      />
-    </a>
-  </p>
-</p>
+- [FORK.md](FORK.md) documents the fork vision, architectural principles, upstream
+  synchronization workflow, copyright-header policy, and core-touch ledger.
+- [UPSTREAM_BASE.json](UPSTREAM_BASE.json) records the exact upstream Plane commit and
+  version baseline currently incorporated into d-flow.
 
-## 📝 Documentation
+For Plane itself, Plane Cloud, or upstream documentation, visit the
+[Plane repository](https://github.com/makeplane/plane). Issues caused by d-flow should
+be reported to [d-flow Issues](https://github.com/akmmp241/d-flow/issues) rather than
+upstream Plane.
 
-Explore Plane's [product documentation](https://docs.plane.so/) and [developer documentation](https://developers.plane.so/) to learn about features, setup, and usage.
+## Participate
 
-## ❤️ Community
-
-Join the Plane community on our [Forum](https://forum.plane.so), and use [GitHub issues](https://github.com/makeplane/plane/issues) for bug reports and feature requests. We follow a [Code of conduct](./CODE_OF_CONDUCT.md) in all our community channels.
-
-Feel free to ask questions, report bugs, participate in discussions, share ideas, request features, or showcase your projects. We’d love to hear from you!
-
-## 🛡️ Security
-
-If you discover a security vulnerability in Plane, please report it responsibly instead of opening a public issue. We take all legitimate reports seriously and will investigate them promptly. See [Security policy](./SECURITY.md) for more info.
-
-To disclose any security issues, please [report them privately on GitHub](https://github.com/makeplane/plane/security/advisories/new) or email us at security@plane.so.
-
-## 🤝 Contributing
-
-There are many ways you can contribute to Plane:
-
-- Report [bugs](https://github.com/makeplane/plane/issues/new?template=--bug-report.yaml) or submit [feature requests](https://github.com/makeplane/plane/issues/new?template=--feature-request.yaml).
-- Review the [documentation](https://docs.plane.so/) and tell us on the [Forum](https://forum.plane.so) or in a GitHub issue where it is wrong or incomplete.
-- Add or update [translations](./CONTRIBUTING.md#contributing-to-language-support).
-- Talk or write about Plane or any other ecosystem integration and [let us know](https://forum.plane.so)!
-- Show your support by upvoting [popular feature requests](https://github.com/makeplane/plane/issues).
-
-Please read [CONTRIBUTING.md](./CONTRIBUTING.md) for details on the process for submitting pull requests to us.
-
-### Repo activity
-
-![Plane Repo Activity](https://repobeats.axiom.co/api/embed/2523c6ed2f77c082b7908c33e2ab208981d76c39.svg "Repobeats analytics image")
-
-### We couldn't have done this without you.
-
-<a href="https://github.com/makeplane/plane/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=makeplane/plane" />
-</a>
+- Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening an issue or pull request.
+- Report bugs and propose features in [d-flow Issues](https://github.com/akmmp241/d-flow/issues).
+- Report security vulnerabilities privately according to [SECURITY.md](SECURITY.md).
+- Follow the [Code of Conduct](CODE_OF_CONDUCT.md) in all project spaces.
 
 ## License
 
-This project is licensed under the [GNU Affero General Public License v3.0](./LICENSE.txt).
+This project is licensed under the GNU Affero General Public License v3.0 (`AGPL-3.0-only`).
+
+- Original work © 2023–present Plane Software, Inc. and contributors.
+- Modifications © 2026–present Doscom (Dinus Open Source Community) and contributors.
+
+See [LICENSE.txt](./LICENSE.txt) and [COPYRIGHT.txt](./COPYRIGHT.txt) for details.
