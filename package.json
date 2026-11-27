@@ -1,10 +1,10 @@
 {
-  "name": "plane",
+  "name": "d-flow",
   "version": "1.5.1",
   "private": true,
-  "description": "Open-source project management that unlocks customer value",
+  "description": "Open-source project management by Doscom (Dinus Open Source Community)",
   "license": "AGPL-3.0",
-  "repository": "https://github.com/makeplane/plane.git",
+  "repository": "https://github.com/akmmp241/d-flow.git",
   "scripts": {
     "build": "turbo run build",
     "dev": "turbo run dev --concurrency=18",

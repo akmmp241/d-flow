@@ -1,7 +1,8 @@
+blank_issues_enabled: false
 contact_links:
-  - name: Help and support
-    url: https://forum.plane.so
-    about: Ask questions and get help from the community on our Forum.
-  - name: Dedicated support
-    url: mailto:support@plane.so
-    about: Write to us if you'd like dedicated support using Plane
+  - name: Report a security vulnerability
+    url: https://github.com/akmmp241/d-flow/security/advisories/new
+    about: Report security issues privately instead of opening a public issue.
+  - name: Upstream Plane
+    url: https://github.com/makeplane/plane/issues
+    about: Report issues that reproduce on an unmodified Plane build and do not involve d-flow.
