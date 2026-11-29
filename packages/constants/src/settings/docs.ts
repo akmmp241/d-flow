@@ -4,18 +4,20 @@
  * See the LICENSE file for details.
  */
 
+const DFLOW_DOCS_URL = "https://github.com/akmmp241/d-flow#readme";
+
 /** Help-center pages that settings headings link to with a "Docs" button. */
 export const SETTINGS_DOCS_URLS = {
   // workspace
-  exports: "https://docs.plane.so/core-concepts/export#export-data",
-  webhooks: "https://docs.plane.so/dev-tools/intro-webhooks",
+  exports: DFLOW_DOCS_URL,
+  webhooks: DFLOW_DOCS_URL,
   // project
-  states: "https://docs.plane.so/core-concepts/issues/states",
-  labels: "https://docs.plane.so/core-concepts/issues/labels",
-  estimates: "https://docs.plane.so/core-concepts/issues/estimates",
-  cycles: "https://docs.plane.so/core-concepts/cycles",
-  modules: "https://docs.plane.so/core-concepts/modules",
-  views: "https://docs.plane.so/core-concepts/views",
-  pages: "https://docs.plane.so/core-concepts/pages/overview",
-  intake: "https://docs.plane.so/core-concepts/intake",
+  states: DFLOW_DOCS_URL,
+  labels: DFLOW_DOCS_URL,
+  estimates: DFLOW_DOCS_URL,
+  cycles: DFLOW_DOCS_URL,
+  modules: DFLOW_DOCS_URL,
+  views: DFLOW_DOCS_URL,
+  pages: DFLOW_DOCS_URL,
+  intake: DFLOW_DOCS_URL,
 } as const;
