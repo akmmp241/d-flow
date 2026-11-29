@@ -39,13 +39,11 @@ export const PaidPlanUpgradeModal = observer(function PaidPlanUpgradeModal(props
     >
       <DialogContent size="lg" aria-labelledby="dflow-legal-notices-title">
         <DialogMain>
-          <DialogTitle id="dflow-legal-notices-title">
-            d-flow — Open-Source Edition (v{packageJson.version})
-          </DialogTitle>
+          <DialogTitle id="dflow-legal-notices-title">DFlow — Open-Source Edition (v{packageJson.version})</DialogTitle>
           <DialogBody tabIndex={0}>
             <div className="space-y-4 text-body-sm-regular text-secondary">
               <p className="text-primary">
-                Every capability in this d-flow build is open-source and included with no paid tiers.
+                Every capability in this DFlow build is open-source and included with no paid tiers.
               </p>
 
               <div className="space-y-2 rounded-md border border-subtle bg-layer-1 p-3.5 text-body-xs-regular">
@@ -79,7 +77,7 @@ export const PaidPlanUpgradeModal = observer(function PaidPlanUpgradeModal(props
 
               <div className="space-y-1 text-body-xs-regular text-tertiary">
                 <p>
-                  d-flow is an independent, community-driven fork of{" "}
+                  DFlow is an independent, community-driven fork of{" "}
                   <a
                     href="https://github.com/makeplane/plane"
                     target="_blank"

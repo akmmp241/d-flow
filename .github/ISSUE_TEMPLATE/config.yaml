@@ -5,4 +5,4 @@ contact_links:
     about: Report security issues privately instead of opening a public issue.
   - name: Upstream Plane
     url: https://github.com/makeplane/plane/issues
-    about: Report issues that reproduce on an unmodified Plane build and do not involve d-flow.
+    about: Report issues that reproduce on an unmodified Plane build and do not involve DFlow.

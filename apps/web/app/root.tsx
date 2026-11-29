@@ -32,7 +32,7 @@ import interVariableWoff2 from "@fontsource-variable/inter/files/inter-latin-wgh
 import "@fontsource/material-symbols-rounded";
 import "@fontsource/ibm-plex-mono";
 
-const APP_TITLE = "d-flow | Simplicity-first open-source project management by Doscom";
+const APP_TITLE = "DFlow | Simplicity-first open-source project management by Doscom";
 
 export const links: LinksFunction = () => [
   { rel: "icon", type: "image/png", sizes: "32x32", href: favicon32 },
@@ -61,7 +61,7 @@ export function Layout({ children }: { children: ReactNode }) {
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="theme-color" content="#fff" />
         {/* Meta info for PWA */}
-        <meta name="application-name" content="d-flow" />
+        <meta name="application-name" content="DFlow" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         <meta name="apple-mobile-web-app-title" content={SITE_NAME} />
@@ -94,17 +94,17 @@ export const meta: Route.MetaFunction = () => [
   { property: "og:image", content: ogImage },
   { property: "og:image:width", content: "1200" },
   { property: "og:image:height", content: "630" },
-  { property: "og:image:alt", content: "d-flow - Open-source project management by Doscom" },
+  { property: "og:image:alt", content: "DFlow - Open-source project management by Doscom" },
   {
     name: "keywords",
     content:
-      "software development, plan, ship, software, project management, work item tracking, agile, scrum, kanban, collaboration, doscom, d-flow",
+      "software development, plan, ship, software, project management, work item tracking, agile, scrum, kanban, collaboration, doscom, dflow",
   },
   { name: "twitter:card", content: "summary_large_image" },
   { name: "twitter:image", content: ogImage },
   { name: "twitter:image:width", content: "1200" },
   { name: "twitter:image:height", content: "630" },
-  { name: "twitter:image:alt", content: "d-flow - Open-source project management by Doscom" },
+  { name: "twitter:image:alt", content: "DFlow - Open-source project management by Doscom" },
 ];
 
 // Root stays shell-thin: in SPA mode React Router server-builds only the root route, so

@@ -29,29 +29,29 @@ const Titles = {
   [EAuthModes.SIGN_IN]: {
     [EAuthSteps.EMAIL]: {
       header: "Keep your projects moving.",
-      subHeader: "Welcome back to d-flow.",
+      subHeader: "Welcome back to DFlow.",
     },
     [EAuthSteps.PASSWORD]: {
       header: "Keep your projects moving.",
-      subHeader: "Welcome back to d-flow.",
+      subHeader: "Welcome back to DFlow.",
     },
     [EAuthSteps.UNIQUE_CODE]: {
       header: "Keep your projects moving.",
-      subHeader: "Welcome back to d-flow.",
+      subHeader: "Welcome back to DFlow.",
     },
   },
   [EAuthModes.SIGN_UP]: {
     [EAuthSteps.EMAIL]: {
       header: "Keep your projects moving.",
-      subHeader: "Create your d-flow account.",
+      subHeader: "Create your DFlow account.",
     },
     [EAuthSteps.PASSWORD]: {
       header: "Keep your projects moving.",
-      subHeader: "Create your d-flow account.",
+      subHeader: "Create your DFlow account.",
     },
     [EAuthSteps.UNIQUE_CODE]: {
       header: "Keep your projects moving.",
-      subHeader: "Create your d-flow account.",
+      subHeader: "Create your DFlow account.",
     },
   },
 };

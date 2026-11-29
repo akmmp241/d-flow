@@ -1,6 +1,6 @@
-# d-flow Code of Conduct
+# DFlow Code of Conduct
 
-This Code of Conduct applies to d-flow's repository and Doscom project spaces.
+This Code of Conduct applies to DFlow's repository and Doscom project spaces.
 
 ## Our Pledge
 

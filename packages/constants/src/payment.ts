@@ -34,7 +34,7 @@ export const SUBSCRIPTION_WITH_BILLING_FREQUENCY = [
 export const PLANE_COMMUNITY_PRODUCTS: Record<string, IPaymentProduct> = {
   [EProductSubscriptionEnum.PRO]: {
     id: EProductSubscriptionEnum.PRO,
-    name: "d-flow Pro",
+    name: "DFlow Pro",
     description:
       "More views, more cycles powers, more pages features, new reports, and better dashboards are waiting to be unlocked.",
     type: "PRO",
@@ -61,8 +61,8 @@ export const PLANE_COMMUNITY_PRODUCTS: Record<string, IPaymentProduct> = {
   },
   [EProductSubscriptionEnum.BUSINESS]: {
     id: EProductSubscriptionEnum.BUSINESS,
-    name: "d-flow Business",
-    description: "Extended workspace capabilities for growing teams using d-flow.",
+    name: "DFlow Business",
+    description: "Extended workspace capabilities for growing teams using DFlow.",
     type: "BUSINESS",
     prices: [
       {
@@ -87,7 +87,7 @@ export const PLANE_COMMUNITY_PRODUCTS: Record<string, IPaymentProduct> = {
   },
   [EProductSubscriptionEnum.ENTERPRISE]: {
     id: EProductSubscriptionEnum.ENTERPRISE,
-    name: "d-flow Enterprise",
+    name: "DFlow Enterprise",
     description: "",
     type: "ENTERPRISE",
     prices: [

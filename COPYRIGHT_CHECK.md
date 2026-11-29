@@ -10,7 +10,7 @@ request to `preview` using [addlicense](https://github.com/google/addlicense)
 
 As documented in [`FORK.md`](./FORK.md#licensing--copyright-headers):
 
-1. **Upstream files (including upstream files modified by d-flow):** preserve the
+1. **Upstream files (including upstream files modified by DFlow):** preserve the
    original upstream header from [`COPYRIGHT.txt`](./COPYRIGHT.txt):
 
    ```text
@@ -22,7 +22,7 @@ As documented in [`FORK.md`](./FORK.md#licensing--copyright-headers):
    AGPL-3.0 requires retaining upstream copyright and license notices. Never strip or
    replace them on upstream files.
 
-2. **New fork-authored files (created specifically for d-flow):** use the Doscom
+2. **New fork-authored files (created specifically for DFlow):** use the Doscom
    copyright header:
 
    ```text
@@ -45,7 +45,7 @@ addlicense -check -f COPYRIGHT.txt -ignore "**/*.config.ts" -ignore "**/*.d.ts" 
 
 ### Applying headers to new fork-authored files
 
-For new files authored specifically for d-flow, add the Doscom header with `addlicense`
+For new files authored specifically for DFlow, add the Doscom header with `addlicense`
 using `-c` and `-l` (or insert the header block above directly):
 
 ```bash

@@ -18,14 +18,14 @@ function ErrorPage() {
         <div className="space-y-2">
           <h3 className="text-h6-semibold">Yikes! That doesn{"'"}t look good.</h3>
           <p className="mx-auto text-body-xs-regular text-secondary md:w-1/2">
-            An unexpected error occurred in d-flow Space. Try refreshing the page, or report the problem on{" "}
+            An unexpected error occurred in DFlow Space. Try refreshing the page, or report the problem on{" "}
             <a
               href="https://github.com/akmmp241/d-flow/issues"
               target="_blank"
               className="text-accent-primary"
               rel="noopener noreferrer"
             >
-              d-flow GitHub Issues
+              DFlow GitHub Issues
             </a>
             .
           </p>

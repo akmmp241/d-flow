@@ -1,13 +1,13 @@
-# Contributing to d-flow
+# Contributing to DFlow
 
-d-flow welcomes focused bug reports, feature proposals, documentation improvements, and
+DFlow welcomes focused bug reports, feature proposals, documentation improvements, and
 code contributions. This repository is an independent fork of Plane maintained by
-Doscom (Dinus Open Source Community); contribute here when the change concerns d-flow
+Doscom (Dinus Open Source Community); contribute here when the change concerns DFlow
 or its fork-specific behavior.
 
 ## Before opening an issue
 
-Search [existing d-flow issues](https://github.com/akmmp241/d-flow/issues) first. For a
+Search [existing DFlow issues](https://github.com/akmmp241/d-flow/issues) first. For a
 bug report, include:
 
 - the branch or commit you tested;
@@ -19,9 +19,9 @@ bug report, include:
 Use [GitHub Private Vulnerability Reporting](https://github.com/akmmp241/d-flow/security/advisories/new)
 instead of a public issue for security vulnerabilities. See [SECURITY.md](SECURITY.md).
 
-If the behavior reproduces on an unmodified Plane build and does not involve d-flow,
+If the behavior reproduces on an unmodified Plane build and does not involve DFlow,
 report it to [upstream Plane](https://github.com/makeplane/plane) instead. When
-uncertain, open a d-flow issue and explain what you tested.
+uncertain, open a DFlow issue and explain what you tested.
 
 ## Development setup
 

@@ -30,6 +30,6 @@ function GeneralPage() {
   );
 }
 
-export const meta: Route.MetaFunction = () => [{ title: "General Settings - d-flow Admin" }];
+export const meta: Route.MetaFunction = () => [{ title: "General Settings - DFlow Admin" }];
 
 export default observer(GeneralPage);

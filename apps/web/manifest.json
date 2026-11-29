@@ -4,8 +4,8 @@
   "display": "standalone",
   "scope": "/",
   "start_url": "/",
-  "name": "d-flow | Simplicity-first open-source project management by Doscom",
-  "short_name": "d-flow",
+  "name": "DFlow | Simplicity-first open-source project management by Doscom",
+  "short_name": "DFlow",
   "description": "Simplicity-first, self-hosted open-source project management by Doscom (Dinus Open Source Community).",
   "icons": [
     {

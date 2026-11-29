@@ -40,7 +40,7 @@ export function ProdErrorComponent({ onGoHome, onReload }: ProdErrorComponentPro
           assetKey="server-error"
           assetClassName="size-40"
           title="🚧 Looks like something went wrong!"
-          description="An unexpected error occurred in this d-flow instance. Try refreshing the page, or report the issue to your instance administrator or on GitHub."
+          description="An unexpected error occurred in this DFlow instance. Try refreshing the page, or report the issue to your instance administrator or on GitHub."
           customButton={
             <div className="flex flex-col items-center gap-4">
               <div className="flex flex-wrap items-center justify-center gap-6">

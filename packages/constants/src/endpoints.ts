@@ -23,7 +23,7 @@ export const LIVE_URL = encodeURI(`${LIVE_BASE_URL}${LIVE_BASE_PATH}`);
 export const WEB_BASE_URL = process.env.VITE_WEB_BASE_URL || "";
 export const WEB_BASE_PATH = process.env.VITE_WEB_BASE_PATH || "";
 export const WEB_URL = encodeURI(`${WEB_BASE_URL}${WEB_BASE_PATH}`);
-// d-flow project website url
+// DFlow project website url
 export const WEBSITE_URL = process.env.VITE_WEBSITE_URL || "https://github.com/akmmp241/d-flow";
 // support email (opt-in by instance operator)
 export const SUPPORT_EMAIL = process.env.VITE_SUPPORT_EMAIL || "";

@@ -10,7 +10,7 @@ export function AuthFooter() {
   return (
     <div className="flex flex-col items-center gap-2 text-center">
       <span className="text-body-xs-regular text-tertiary">
-        d-flow · Open-source project management by Doscom (Dinus Open Source Community)
+        DFlow · Open-source project management by Doscom (Dinus Open Source Community)
       </span>
     </div>
   );

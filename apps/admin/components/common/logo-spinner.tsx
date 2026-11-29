@@ -8,7 +8,7 @@ import { DFlowLogo } from "@plane/blocks/icons";
 
 export function LogoSpinner() {
   return (
-    <div className="flex items-center justify-center" role="status" aria-label="Loading d-flow">
+    <div className="flex items-center justify-center" role="status" aria-label="Loading DFlow">
       <DFlowLogo className="size-8 animate-pulse sm:size-11" aria-hidden="true" />
     </div>
   );

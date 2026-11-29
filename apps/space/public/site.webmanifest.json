@@ -1,7 +1,7 @@
 {
-  "name": "d-flow Space",
-  "short_name": "d-flow Space",
-  "description": "Public work item views and pages powered by d-flow (Doscom).",
+  "name": "DFlow Space",
+  "short_name": "DFlow Space",
+  "description": "Public work item views and pages powered by DFlow (Doscom).",
   "start_url": ".",
   "display": "standalone",
   "background_color": "#f9fafb",

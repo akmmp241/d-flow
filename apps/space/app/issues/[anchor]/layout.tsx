@@ -19,8 +19,8 @@ import { usePublish, usePublishList } from "@/hooks/store/publish";
 import { useIssueFilter } from "@/hooks/store/use-issue-filter";
 import type { Route } from "./+types/layout";
 
-const DEFAULT_TITLE = "d-flow";
-const DEFAULT_DESCRIPTION = "Made with d-flow, an open-source project management platform by Doscom.";
+const DEFAULT_TITLE = "DFlow";
+const DEFAULT_DESCRIPTION = "Made with DFlow, an open-source project management platform by Doscom.";
 
 interface IssueMetadata {
   name?: string;

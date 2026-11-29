@@ -25,6 +25,6 @@ const WorkspaceCreatePage = observer(function WorkspaceCreatePage(_props: Route.
   );
 });
 
-export const meta: Route.MetaFunction = () => [{ title: "Create Workspace - d-flow Admin" }];
+export const meta: Route.MetaFunction = () => [{ title: "Create Workspace - DFlow Admin" }];
 
 export default WorkspaceCreatePage;

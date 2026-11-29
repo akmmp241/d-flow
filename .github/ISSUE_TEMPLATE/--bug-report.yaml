@@ -1,5 +1,5 @@
 name: Bug report
-description: Report a reproducible problem in d-flow
+description: Report a reproducible problem in DFlow
 title: "[bug]: "
 labels: [bug]
 assignees: []
@@ -7,7 +7,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thank you for taking the time to report a d-flow bug.
+        Thank you for taking the time to report a DFlow bug.
   - type: checkboxes
     attributes:
       label: Is there an existing issue for this?
@@ -58,7 +58,7 @@ body:
     id: deployment
     attributes:
       label: Deployment
-      description: How is this d-flow instance deployed?
+      description: How is this DFlow instance deployed?
       options:
         - Docker Compose
         - All-in-one Docker image
@@ -70,7 +70,7 @@ body:
     id: version
     attributes:
       label: Version or commit
-      description: Which d-flow release or Git commit are you running?
+      description: Which DFlow release or Git commit are you running?
       placeholder: preview (or commit SHA)
     validations:
       required: true

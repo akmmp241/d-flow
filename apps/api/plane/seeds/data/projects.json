@@ -1,9 +1,9 @@
 [
   {
     "id": 1,
-    "name": "d-flow Demo Project",
+    "name": "DFlow Demo Project",
     "identifier": "DFP",
-    "description": "Welcome to the d-flow Demo Project! This project introduces you to d-flow, open-source project management software. Through curated work items, you’ll uncover key features, pick up best practices, and see how d-flow can streamline your team’s workflow. Jump in and see what it can do!",
+    "description": "Welcome to the DFlow Demo Project! This project introduces you to DFlow, open-source project management software. Through curated work items, you’ll uncover key features, pick up best practices, and see how DFlow can streamline your team’s workflow. Jump in and see what it can do!",
     "network": 2,
     "cover_image": "",
     "logo_props": {

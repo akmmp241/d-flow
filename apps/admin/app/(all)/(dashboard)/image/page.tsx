@@ -41,6 +41,6 @@ const InstanceImagePage = observer(function InstanceImagePage(_props: Route.Comp
   );
 });
 
-export const meta: Route.MetaFunction = () => [{ title: "Images Settings - d-flow Admin" }];
+export const meta: Route.MetaFunction = () => [{ title: "Images Settings - DFlow Admin" }];
 
 export default InstanceImagePage;

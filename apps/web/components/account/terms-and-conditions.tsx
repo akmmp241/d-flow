@@ -17,8 +17,8 @@ const LEGAL_LINKS = {
 } as const;
 
 const MESSAGES = {
-  [EAuthModes.SIGN_UP]: "By creating an account, you are accessing a self-hosted d-flow instance (Doscom).",
-  [EAuthModes.SIGN_IN]: "By signing in, you are accessing a self-hosted d-flow instance (Doscom).",
+  [EAuthModes.SIGN_UP]: "By creating an account, you are accessing a self-hosted DFlow instance (Doscom).",
+  [EAuthModes.SIGN_IN]: "By signing in, you are accessing a self-hosted DFlow instance (Doscom).",
 } as const;
 
 function LegalLink({ href, children }: { href: string; children: React.ReactNode }) {

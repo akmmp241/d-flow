@@ -28,7 +28,7 @@ export function InstanceNotReady() {
             <div className="flex flex-col items-center gap-8">
               <DFlowLogo width={96} height={96} className="size-24" />
               <div className="flex max-w-124 flex-col items-center gap-3">
-                <h1 className="text-h2-semibold text-primary">Welcome to d-flow</h1>
+                <h1 className="text-h2-semibold text-primary">Welcome to DFlow</h1>
                 <p className="text-center text-body-md-regular text-secondary">
                   Set up your instance and create your first workspace to begin managing projects and work.
                 </p>

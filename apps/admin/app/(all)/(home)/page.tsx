@@ -45,6 +45,6 @@ function HomePage() {
 export default observer(HomePage);
 
 export const meta: Route.MetaFunction = () => [
-  { title: "d-flow Admin – Instance Setup & Sign-In" },
-  { name: "description", content: "Configure your d-flow instance or sign in to the admin portal." },
+  { title: "DFlow Admin – Instance Setup & Sign-In" },
+  { name: "description", content: "Configure your DFlow instance or sign in to the admin portal." },
 ];

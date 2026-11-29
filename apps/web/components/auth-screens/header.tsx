@@ -68,7 +68,7 @@ export function AuthHeaderBase(props: TAuthHeaderBase) {
   const { pageTitle, additionalAction } = props;
   return (
     <>
-      <PageHead title={pageTitle + " - d-flow"} />
+      <PageHead title={pageTitle + " - DFlow"} />
       <div className="sticky top-0 flex w-full flex-shrink-0 items-center justify-between gap-6">
         <Link href="/">
           <DFlowLockup height={24} width={94} className="text-primary" />

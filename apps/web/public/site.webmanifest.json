@@ -1,6 +1,6 @@
 {
-  "name": "d-flow",
-  "short_name": "d-flow",
+  "name": "DFlow",
+  "short_name": "DFlow",
   "description": "Simplicity-first, open-source project management by Doscom.",
   "start_url": ".",
   "display": "standalone",

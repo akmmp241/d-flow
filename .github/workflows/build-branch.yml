@@ -152,8 +152,8 @@ jobs:
           cache-from: type=gha,scope=${{ matrix.service }}-${{ matrix.arch }}
           cache-to: type=gha,mode=max,scope=${{ matrix.service }}-${{ matrix.arch }}
           labels: |
-            org.opencontainers.image.title=d-flow ${{ matrix.service }}
-            org.opencontainers.image.description=d-flow open-source project management by Doscom (Dinus Open Source Community)
+            org.opencontainers.image.title=DFlow ${{ matrix.service }}
+            org.opencontainers.image.description=DFlow open-source project management by Doscom (Dinus Open Source Community)
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
             org.opencontainers.image.url=https://github.com/${{ github.repository }}
             org.opencontainers.image.licenses=AGPL-3.0-only

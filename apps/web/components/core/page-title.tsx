@@ -16,7 +16,7 @@ export function PageHead(props: PageHeadTitleProps) {
 
   useEffect(() => {
     if (title) {
-      document.title = title ?? "d-flow | Simplicity-first open-source project management by Doscom";
+      document.title = title ?? "DFlow | Simplicity-first open-source project management by Doscom";
     }
   }, [title]);
 

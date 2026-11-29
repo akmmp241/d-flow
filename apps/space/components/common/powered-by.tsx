@@ -24,7 +24,7 @@ export function PoweredBy(props: TPoweredBy) {
       rel="noreferrer noopener"
     >
       <div className="text-caption-sm-regular">
-        Powered by <span className="font-semibold">d-flow</span> &middot; AGPL-3.0 Source
+        Powered by <span className="font-semibold">DFlow</span> &middot; AGPL-3.0 Source
       </div>
     </a>
   );

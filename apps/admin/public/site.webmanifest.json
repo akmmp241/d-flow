@@ -1,7 +1,7 @@
 {
-  "name": "d-flow Admin",
-  "short_name": "d-flow Admin",
-  "description": "Instance administration for d-flow, open-source project management by Doscom.",
+  "name": "DFlow Admin",
+  "short_name": "DFlow Admin",
+  "description": "Instance administration for DFlow, open-source project management by Doscom.",
   "start_url": ".",
   "display": "standalone",
   "background_color": "#f9fafb",

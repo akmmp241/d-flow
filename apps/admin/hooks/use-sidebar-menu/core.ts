@@ -51,7 +51,7 @@ export const coreSidebarMenuLinks: Record<TCoreSidebarMenuKey, TSidebarMenuItem>
   },
   image: {
     Icon: ImageOutline,
-    name: "Images in d-flow",
+    name: "Images in DFlow",
     description: "Allow third-party image libraries.",
     href: `/image/`,
   },

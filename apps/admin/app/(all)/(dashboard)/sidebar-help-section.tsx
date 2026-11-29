@@ -60,14 +60,14 @@ export const AdminSidebarHelpSection = observer(function AdminSidebarHelpSection
       })}
     >
       {isSidebarCollapsed ? (
-        <Tooltip label="Open d-flow" side="right">
+        <Tooltip label="Open DFlow" side="right">
           <IconButton
             variant="secondary"
             size="md"
-            aria-label="Open d-flow"
+            aria-label="Open DFlow"
             showTooltip={false}
             nativeButton={false}
-            render={<a href={redirectionLink} aria-label="Open d-flow" />}
+            render={<a href={redirectionLink} aria-label="Open DFlow" />}
             icon={<Icon icon={NewTabOutline} />}
           />
         </Tooltip>
@@ -77,9 +77,9 @@ export const AdminSidebarHelpSection = observer(function AdminSidebarHelpSection
           size="sm"
           stretch="auto"
           nativeButton={false}
-          render={<a href={redirectionLink} aria-label="Open d-flow" />}
+          render={<a href={redirectionLink} aria-label="Open DFlow" />}
           icon={<Icon icon={NewTabOutline} />}
-          label="Open d-flow"
+          label="Open DFlow"
         />
       )}
       <div className={cn("flex items-center gap-1", isSidebarCollapsed ? "flex-col" : "ml-auto")}>

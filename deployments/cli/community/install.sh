@@ -89,7 +89,7 @@ function initialize(){
     wait "$pid"
 
     if [ $? -eq 0 ]; then
-        echo "d-flow supports ${CPU_ARCH}" >&2
+        echo "DFlow supports ${CPU_ARCH}" >&2
         echo "available"
         return 0
     else

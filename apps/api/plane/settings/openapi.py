@@ -12,9 +12,9 @@ SPECTACULAR_SETTINGS = {
     # ========================================================================
     # Basic API Information
     # ========================================================================
-    "TITLE": "d-flow REST API",
+    "TITLE": "DFlow REST API",
     "DESCRIPTION": (
-        "The d-flow REST API\n\n"
+        "The DFlow REST API\n\n"
         "Visit the repository and documentation at "
         "[github.com/akmmp241/d-flow](https://github.com/akmmp241/d-flow)."
     ),

@@ -21,9 +21,9 @@ import interVariableWoff2 from "@fontsource-variable/inter/files/inter-latin-wgh
 import "@fontsource/material-symbols-rounded";
 import "@fontsource/ibm-plex-mono";
 
-const APP_TITLE = "d-flow Admin | Self-hosted project management by Doscom";
+const APP_TITLE = "DFlow Admin | Self-hosted project management by Doscom";
 const APP_DESCRIPTION =
-  "Instance administration for d-flow, a simplicity-first open-source project management platform by Doscom (Dinus Open Source Community).";
+  "Instance administration for DFlow, a simplicity-first open-source project management platform by Doscom (Dinus Open Source Community).";
 
 export const links: LinksFunction = () => [
   { rel: "apple-touch-icon", sizes: "180x180", href: appleTouchIcon },
@@ -67,7 +67,7 @@ export const meta: Route.MetaFunction = () => [
   {
     name: "keywords",
     content:
-      "software development, project management, work items tracking, agile, scrum, kanban, collaboration, doscom, d-flow",
+      "software development, project management, work items tracking, agile, scrum, kanban, collaboration, doscom, dflow",
   },
 ];
 

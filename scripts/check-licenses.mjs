@@ -228,10 +228,10 @@ export function checkRuntimeDockerfiles(cwd = process.cwd()) {
 
 export function buildThirdPartyNoticesMarkdown({ npmPackages, pythonPackages }) {
   const lines = [
-    "# Third-Party Software Notices — d-flow",
+    "# Third-Party Software Notices — DFlow",
     "",
-    "This file lists the third-party open-source packages resolved in d-flow.",
-    "d-flow itself is licensed under **AGPL-3.0-only** (see `LICENSE.txt`).",
+    "This file lists the third-party open-source packages resolved in DFlow.",
+    "DFlow itself is licensed under **AGPL-3.0-only** (see `LICENSE.txt`).",
     "",
     `## JavaScript / TypeScript Dependencies (${npmPackages.length} packages)`,
     "",

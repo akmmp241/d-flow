@@ -69,7 +69,7 @@ const InstanceGitlabAuthenticationPage = observer(function InstanceGitlabAuthent
       customHeader={
         <AuthenticationMethodCard
           name="GitLab"
-          description="Allow members to log in or sign up for d-flow with their GitLab accounts."
+          description="Allow members to log in or sign up for DFlow with their GitLab accounts."
           icon={<img src={GitlabLogo} height={24} width={24} alt="GitLab Logo" />}
           config={
             <Switch
@@ -106,6 +106,6 @@ const InstanceGitlabAuthenticationPage = observer(function InstanceGitlabAuthent
   );
 });
 
-export const meta: Route.MetaFunction = () => [{ title: "GitLab Authentication - d-flow Admin" }];
+export const meta: Route.MetaFunction = () => [{ title: "GitLab Authentication - DFlow Admin" }];
 
 export default InstanceGitlabAuthenticationPage;

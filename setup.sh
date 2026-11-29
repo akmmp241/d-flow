@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-# d-flow development setup script
+# DFlow development setup script
 # This script prepares the local development environment by setting up all necessary .env files
 # https://github.com/akmmp241/d-flow
 
@@ -14,7 +14,7 @@ NC='\033[0m' # No Color
 
 # Print header
 echo -e "${BOLD}${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
-echo -e "${BOLD}${BLUE}               d-flow - Development Environment (Doscom)              ${NC}"
+echo -e "${BOLD}${BLUE}               DFlow - Development Environment (Doscom)              ${NC}"
 echo -e "${BOLD}${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
 echo -e "${BOLD}Setting up your development environment...${NC}\n"
 

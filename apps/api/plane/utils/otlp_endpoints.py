@@ -7,7 +7,7 @@ Shared OTLP endpoint helpers so metrics and traces use the same collector
 when both are enabled. One URL (OTLP_ENDPOINT) is enough when an operator
 explicitly configures a self-hosted OTLP collector.
 
-d-flow does not ship a default vendor telemetry endpoint; telemetry export is
+DFlow does not ship a default vendor telemetry endpoint; telemetry export is
 disabled unless OTLP_ENDPOINT is explicitly configured.
 """
 

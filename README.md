@@ -3,11 +3,11 @@
   <a href="https://github.com/akmmp241/d-flow/issues"><img src="https://img.shields.io/badge/contributions-welcome-brightgreen.svg" alt="Contributions welcome" /></a>
 </p>
 
-# d-flow
+# DFlow
 
 Simplicity-first, self-hosted project management by **Doscom (Dinus Open Source Community)**.
 
-d-flow is built for small-to-medium organizations and communities that want a
+DFlow is built for small-to-medium organizations and communities that want a
 straightforward, low-overhead project management platform with fewer infrastructure
 dependencies and high maintainability.
 
@@ -17,7 +17,7 @@ This project is an independent, community-driven fork of
 [Plane](https://github.com/makeplane/plane), originally developed by Plane Software,
 Inc. and its contributors.
 
-d-flow has been modified and independently maintained by Doscom (Dinus Open Source
+DFlow has been modified and independently maintained by Doscom (Dinus Open Source
 Community) since November 2026, with the goal of building an accessible, simplified,
 and community-oriented open-source project management platform.
 
@@ -72,23 +72,23 @@ For repository commands, testing expectations, and the contribution workflow, se
 
 ## Fork architecture and upstream relationship
 
-d-flow prioritizes simplicity over feature completeness, keeps fork-specific changes
+DFlow prioritizes simplicity over feature completeness, keeps fork-specific changes
 auditable, and tracks every edit to upstream-owned files in a core-touch ledger.
 
 - [FORK.md](FORK.md) documents the fork vision, architectural principles, upstream
   synchronization workflow, copyright-header policy, and core-touch ledger.
 - [UPSTREAM_BASE.json](UPSTREAM_BASE.json) records the exact upstream Plane commit and
-  version baseline currently incorporated into d-flow.
+  version baseline currently incorporated into DFlow.
 
 For Plane itself, Plane Cloud, or upstream documentation, visit the
-[Plane repository](https://github.com/makeplane/plane). Issues caused by d-flow should
-be reported to [d-flow Issues](https://github.com/akmmp241/d-flow/issues) rather than
+[Plane repository](https://github.com/makeplane/plane). Issues caused by DFlow should
+be reported to [DFlow Issues](https://github.com/akmmp241/d-flow/issues) rather than
 upstream Plane.
 
 ## Participate
 
 - Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening an issue or pull request.
-- Report bugs and propose features in [d-flow Issues](https://github.com/akmmp241/d-flow/issues).
+- Report bugs and propose features in [DFlow Issues](https://github.com/akmmp241/d-flow/issues).
 - Report security vulnerabilities privately according to [SECURITY.md](SECURITY.md).
 - Follow the [Code of Conduct](CODE_OF_CONDUCT.md) in all project spaces.
 

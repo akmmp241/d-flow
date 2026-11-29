@@ -23,8 +23,7 @@ export const NewUserPopup = observer(function NewUserPopup() {
         <div className="grow">
           <div className="text-body-sm-semibold">Create workspace</div>
           <div className="py-2 text-body-xs-medium text-tertiary">
-            Instance setup done! Welcome to the d-flow admin portal. Start your journey by creating your first
-            workspace.
+            Instance setup done! Welcome to the DFlow admin portal. Start your journey by creating your first workspace.
           </div>
           <div className="flex items-center gap-4 pt-2">
             <Button

@@ -142,7 +142,7 @@ export function InstanceAIForm(props: IInstanceAIForm) {
               target="_blank"
               rel="noopener noreferrer"
             >
-              the d-flow repository.
+              the DFlow repository.
             </a>
           </div>
         </div>

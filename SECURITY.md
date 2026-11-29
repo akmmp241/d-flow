@@ -1,7 +1,7 @@
 # Security policy
 
-d-flow is an independent fork of [Plane](https://github.com/makeplane/plane) maintained
-by Doscom (Dinus Open Source Community). d-flow vulnerabilities should not be sent to
+DFlow is an independent fork of [Plane](https://github.com/makeplane/plane) maintained
+by Doscom (Dinus Open Source Community). DFlow vulnerabilities should not be sent to
 Plane's security contact unless the issue has also been confirmed in upstream Plane.
 
 ## Reporting a vulnerability
@@ -24,9 +24,9 @@ or denial-of-service attacks.
 
 ## Scope
 
-In scope is code maintained in this repository, including d-flow-specific features,
+In scope is code maintained in this repository, including DFlow-specific features,
 configuration, and customizations.
 
-Reports about upstream dependencies must demonstrate a concrete impact on d-flow.
+Reports about upstream dependencies must demonstrate a concrete impact on DFlow.
 Findings that require physical access, a man-in-the-middle position, or attacks against
 unrelated third-party deployments are out of scope.

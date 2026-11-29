@@ -147,7 +147,7 @@ IMAGE_NAME=my-d-flow-aio ./build.sh --release=v1.5.1
 
 Available build options:
 
-- `--release`: d-flow version to build (required)
+- `--release`: DFlow version to build (required)
 - `--image-name`: Custom image name (default: `ghcr.io/akmmp241/d-flow-aio`, or the `IMAGE_NAME` env var)
 
 ## Troubleshooting
@@ -192,4 +192,4 @@ At startup the container writes the variables above into `/app/plane.env` and th
 
 ## Support
 
-For issues and support, see the [d-flow repository](https://github.com/akmmp241/d-flow) or open a [GitHub issue](https://github.com/akmmp241/d-flow/issues).
+For issues and support, see the [DFlow repository](https://github.com/akmmp241/d-flow) or open a [GitHub issue](https://github.com/akmmp241/d-flow/issues).

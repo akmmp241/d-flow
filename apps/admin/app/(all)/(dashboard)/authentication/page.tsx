@@ -175,6 +175,6 @@ const InstanceAuthenticationPage = observer(function InstanceAuthenticationPage(
   );
 });
 
-export const meta: Route.MetaFunction = () => [{ title: "Authentication Settings - d-flow Admin" }];
+export const meta: Route.MetaFunction = () => [{ title: "Authentication Settings - DFlow Admin" }];
 
 export default InstanceAuthenticationPage;

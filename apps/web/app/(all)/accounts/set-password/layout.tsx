@@ -11,4 +11,4 @@ export default function SetPasswordLayout() {
   return <Outlet />;
 }
 
-export const meta: Route.MetaFunction = () => [{ title: "Set Password - d-flow" }];
+export const meta: Route.MetaFunction = () => [{ title: "Set Password - DFlow" }];

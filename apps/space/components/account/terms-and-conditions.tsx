@@ -19,8 +19,8 @@ export function TermsAndConditions(props: Props) {
     <span className="flex items-center justify-center py-6">
       <p className="text-center text-body-xs-regular whitespace-pre-line text-secondary">
         {isSignUp
-          ? "By creating an account, you are accessing a self-hosted d-flow instance (Doscom)."
-          : "By signing in, you are accessing a self-hosted d-flow instance (Doscom)."}
+          ? "By creating an account, you are accessing a self-hosted DFlow instance (Doscom)."
+          : "By signing in, you are accessing a self-hosted DFlow instance (Doscom)."}
         {"\nLicensed under "}
         <a href={LEGAL_LINKS.license} target="_blank" rel="noopener noreferrer">
           <span className="text-body-xs-medium underline hover:cursor-pointer">AGPL-3.0-only</span>

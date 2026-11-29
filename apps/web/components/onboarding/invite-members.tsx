@@ -306,7 +306,7 @@ export function InviteMembers(props: Props) {
           <div className="mx-auto w-4/5 space-y-1 py-4 text-center">
             <h3 className="text-h3-bold text-primary">Invite your teammates</h3>
             <p className="font-medium text-placeholder">
-              Work in d-flow happens best with your team. Invite them now to use d-flow to its potential.
+              Work in DFlow happens best with your team. Invite them now to use DFlow to its potential.
             </p>
           </div>
           <form

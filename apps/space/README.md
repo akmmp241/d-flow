@@ -1,11 +1,11 @@
-# d-flow Space
+# DFlow Space
 
-Public project views for **d-flow**, a simplicity-first, self-hosted project management
+Public project views for **DFlow**, a simplicity-first, self-hosted project management
 platform by **Doscom (Dinus Open Source Community)**.
 
-d-flow Space serves the optional public view of a d-flow instance at `/spaces`: work
+DFlow Space serves the optional public view of a DFlow instance at `/spaces`: work
 items of projects published to the web (`/issues/:anchor`). It is a
-[React Router](https://reactrouter.com/) app that talks to the d-flow API.
+[React Router](https://reactrouter.com/) app that talks to the DFlow API.
 
 ## Development
 

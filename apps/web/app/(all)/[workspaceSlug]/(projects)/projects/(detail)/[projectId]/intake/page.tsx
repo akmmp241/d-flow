@@ -67,7 +67,7 @@ function ProjectInboxPage({ params }: Route.ComponentProps) {
         workspace: currentProjectDetails?.name,
       })
     : t("inbox_issue.page_label", {
-        workspace: "d-flow",
+        workspace: "DFlow",
       });
 
   const currentNavigationTab = navigationTab

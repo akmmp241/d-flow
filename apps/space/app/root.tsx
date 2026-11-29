@@ -24,9 +24,9 @@ import interVariableWoff2 from "@fontsource-variable/inter/files/inter-latin-wgh
 import "@fontsource/material-symbols-rounded";
 import "@fontsource/ibm-plex-mono";
 
-const APP_TITLE = "d-flow Space | Public project views by Doscom";
+const APP_TITLE = "DFlow Space | Public project views by Doscom";
 const APP_DESCRIPTION =
-  "Public project sharing for d-flow, a simplicity-first open-source project management platform by Doscom (Dinus Open Source Community).";
+  "Public project sharing for DFlow, a simplicity-first open-source project management platform by Doscom (Dinus Open Source Community).";
 
 export const links: Route.LinksFunction = () => [
   { rel: "apple-touch-icon", sizes: "180x180", href: appleTouchIcon },
@@ -79,7 +79,7 @@ export const meta: Route.MetaFunction = () => [
   {
     name: "keywords",
     content:
-      "software development, customer feedback, project management, work item tracking, agile, scrum, kanban, collaboration, doscom, d-flow",
+      "software development, customer feedback, project management, work item tracking, agile, scrum, kanban, collaboration, doscom, dflow",
   },
 ];
 

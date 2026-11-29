@@ -71,9 +71,9 @@ export function ProductUpdatesFooter() {
         size="sm"
         stretch="auto"
         nativeButton={false}
-        render={<a href={DFLOW_REPO_URL} target="_blank" rel="noopener noreferrer" aria-label="d-flow Source Code" />}
+        render={<a href={DFLOW_REPO_URL} target="_blank" rel="noopener noreferrer" aria-label="DFlow Source Code" />}
         icon={<Icon icon={Github} />}
-        label="d-flow Source (AGPL-3.0)"
+        label="DFlow Source (AGPL-3.0)"
       />
     </DialogActions>
   );

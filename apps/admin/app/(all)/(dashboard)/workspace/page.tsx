@@ -186,6 +186,6 @@ const WorkspaceManagementPage = observer(function WorkspaceManagementPage(_props
   );
 });
 
-export const meta: Route.MetaFunction = () => [{ title: "Workspace Management - d-flow Admin" }];
+export const meta: Route.MetaFunction = () => [{ title: "Workspace Management - DFlow Admin" }];
 
 export default WorkspaceManagementPage;

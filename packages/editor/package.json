@@ -2,7 +2,7 @@
   "name": "@plane/editor",
   "version": "1.5.1",
   "private": true,
-  "description": "Core Editor that powers d-flow",
+  "description": "Core Editor that powers DFlow",
   "keywords": [
     "editor",
     "markdown",
