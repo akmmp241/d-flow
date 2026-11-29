@@ -2,26 +2,18 @@ services:
   plane-redis:
     image: valkey/valkey:7.2.11-alpine
     restart: unless-stopped
+    command: valkey-server --appendonly yes --appendfsync everysec --maxmemory-policy noeviction
     networks:
       - dev_env
     volumes:
       - redisdata:/data
     ports:
       - "6379:6379"
-
-  plane-mq:
-    image: rabbitmq:3.13.6-management-alpine
-    restart: unless-stopped
-    networks:
-      - dev_env
-    volumes:
-      - rabbitmq_data:/var/lib/rabbitmq
-    env_file:
-      - .env
-    environment:
-      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
-      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
-      RABBITMQ_DEFAULT_VHOST: ${RABBITMQ_VHOST}
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
 
   plane-minio:
     image: docker.io/pgsty/silo:RELEASE.2026-09-16T00-00-00Z
@@ -80,7 +72,6 @@ services:
     depends_on:
       - plane-db
       - plane-redis
-      - plane-mq
     ports:
       - "8000:8000"
 
@@ -144,7 +135,6 @@ volumes:
   redisdata:
   uploads:
   pgdata:
-  rabbitmq_data:
 
 networks:
   dev_env:

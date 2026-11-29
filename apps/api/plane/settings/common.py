@@ -8,9 +8,8 @@
 import ipaddress
 import logging
 import os
-from urllib.parse import parse_qs
-from urllib.parse import urlparse
-from urllib.parse import urljoin
+import ssl
+from urllib.parse import parse_qs, parse_qsl, urlencode, urljoin, urlparse, urlsplit, urlunsplit
 
 # Third party imports
 import dj_database_url
@@ -372,19 +371,135 @@ if AWS_S3_ENDPOINT_URL and USE_MINIO:
     AWS_S3_CUSTOM_DOMAIN = f"{parsed_url.netloc}/{AWS_STORAGE_BUCKET_NAME}"
     AWS_S3_URL_PROTOCOL = f"{parsed_url.scheme}:"
 
-# RabbitMQ connection settings
-RABBITMQ_HOST = os.environ.get("RABBITMQ_HOST", "localhost")
-RABBITMQ_PORT = os.environ.get("RABBITMQ_PORT", "5672")
-RABBITMQ_USER = os.environ.get("RABBITMQ_USER", "guest")
-RABBITMQ_PASSWORD = os.environ.get("RABBITMQ_PASSWORD", "guest")
-RABBITMQ_VHOST = os.environ.get("RABBITMQ_VHOST", "/")
-AMQP_URL = os.environ.get("AMQP_URL")
+_SSL_CERT_REQS_MAP = {
+    "required": ssl.CERT_REQUIRED,
+    "cert_required": ssl.CERT_REQUIRED,
+    "optional": ssl.CERT_OPTIONAL,
+    "cert_optional": ssl.CERT_OPTIONAL,
+    "none": ssl.CERT_NONE,
+    "cert_none": ssl.CERT_NONE,
+}
 
-# Celery Configuration
-if AMQP_URL:
-    CELERY_BROKER_URL = AMQP_URL
-else:
-    CELERY_BROKER_URL = f"amqp://{RABBITMQ_USER}:{RABBITMQ_PASSWORD}@{RABBITMQ_HOST}:{RABBITMQ_PORT}/{RABBITMQ_VHOST}"
+
+def _parse_redis_db(url):
+    """Return the logical Valkey/Redis database index selected by *url* (default 0).
+
+    Matches redis-py resolution order: `?db=<n>` overrides the path `/<n>`.
+    """
+    if not url:
+        return 0
+    parsed = urlsplit(url)
+    query_db = parse_qs(parsed.query).get("db", [""])[-1].strip()
+    if query_db.isdecimal():
+        return int(query_db)
+    path_db = parsed.path.strip("/").split("/")[0] if parsed.path else ""
+    if path_db.isdecimal():
+        return int(path_db)
+    return 0
+
+
+def _derive_celery_broker_url(redis_url, broker_db=1):
+    """Build a Valkey/Redis Celery broker URL on *broker_db* from *redis_url*.
+
+    Preserves scheme, credentials, host, port, and non-`db` query options while
+    selecting `/<broker_db>` so the broker stays isolated from `manage.py clear_cache`.
+    """
+    if not redis_url:
+        return f"redis://localhost:6379/{broker_db}"
+    parsed = urlsplit(redis_url)
+    filtered_query = [(k, v) for k, v in parse_qsl(parsed.query, keep_blank_values=True) if k != "db"]
+    return urlunsplit((parsed.scheme, parsed.netloc, f"/{broker_db}", urlencode(filtered_query), parsed.fragment))
+
+
+def _same_redis_endpoint_and_db(url_a, url_b):
+    """Return True when two redis/rediss URLs target the same host, port, and logical DB."""
+    if not url_a or not url_b:
+        return False
+    parsed_a = urlsplit(url_a)
+    parsed_b = urlsplit(url_b)
+    if parsed_a.scheme not in ("redis", "rediss") or parsed_b.scheme not in ("redis", "rediss"):
+        return False
+    host_a = (parsed_a.hostname or "").lower()
+    host_b = (parsed_b.hostname or "").lower()
+    port_a = parsed_a.port or 6379
+    port_b = parsed_b.port or 6379
+    return bool(host_a) and host_a == host_b and port_a == port_b and _parse_redis_db(url_a) == _parse_redis_db(url_b)
+
+
+def _resolve_celery_broker_url(redis_url, explicit_broker_url=None, explicit_broker_db=None):
+    """Resolve the Celery broker URL, isolated from the Django cache Valkey/Redis DB."""
+    broker_url_raw = (explicit_broker_url or "").strip()
+    if broker_url_raw:
+        broker_url = broker_url_raw
+    else:
+        broker_db_raw = (explicit_broker_db or "").strip() if explicit_broker_db is not None else ""
+        if broker_db_raw:
+            if broker_db_raw.isdecimal():
+                broker_db = int(broker_db_raw)
+            else:
+                _logger.warning("CELERY_BROKER_REDIS_DB: ignoring invalid value %r; defaulting to 1", broker_db_raw)
+                broker_db = 1
+        else:
+            cache_db = _parse_redis_db(redis_url)
+            broker_db = 1 if cache_db != 1 else 2
+        broker_url = _derive_celery_broker_url(redis_url, broker_db=broker_db)
+
+    if _same_redis_endpoint_and_db(redis_url, broker_url):
+        _logger.warning(
+            "CELERY_BROKER_URL shares the same Valkey/Redis database (DB %s) as REDIS_URL. "
+            "`manage.py clear_cache` runs FLUSHDB on the cache DB and will delete queued Celery tasks. "
+            "Use a dedicated database index (e.g., DB 1) or separate Valkey instance for the broker.",
+            _parse_redis_db(broker_url),
+        )
+    return broker_url
+
+
+def _celery_broker_ssl_kwargs(url=None):
+    """Return Celery `broker_use_ssl` options for `rediss://` broker URLs."""
+    if not url or not url.startswith("rediss://"):
+        return None
+    raw_kwargs = _redis_ssl_kwargs(url)
+    cert_reqs_str = str(raw_kwargs["ssl_cert_reqs"]).strip().lower()
+    cert_reqs = _SSL_CERT_REQS_MAP.get(cert_reqs_str, ssl.CERT_REQUIRED)
+    ssl_options = {
+        "ssl_cert_reqs": cert_reqs,
+        "ssl_check_hostname": cert_reqs != ssl.CERT_NONE,
+    }
+    if "ssl_ca_certs" in raw_kwargs:
+        ssl_options["ssl_ca_certs"] = raw_kwargs["ssl_ca_certs"]
+    return ssl_options
+
+
+def _positive_int_env(env_var, default):
+    """Read a positive integer from *env_var*, falling back to *default* when unset or invalid."""
+    raw = os.environ.get(env_var)
+    if raw is None or not raw.strip():
+        return default
+    try:
+        value = int(raw.strip())
+    except ValueError:
+        _logger.warning("%s: ignoring invalid value %r; defaulting to %s", env_var, raw, default)
+        return default
+    if value <= 0:
+        _logger.warning("%s: ignoring non-positive value %r; defaulting to %s", env_var, raw, default)
+        return default
+    return value
+
+
+# Celery Configuration (Valkey / Redis broker isolated from Django cache DB)
+CELERY_BROKER_URL = _resolve_celery_broker_url(
+    REDIS_URL,
+    explicit_broker_url=os.environ.get("CELERY_BROKER_URL"),
+    explicit_broker_db=os.environ.get("CELERY_BROKER_REDIS_DB"),
+)
+CELERY_BROKER_USE_SSL = _celery_broker_ssl_kwargs(CELERY_BROKER_URL)
+CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
+CELERY_VISIBILITY_TIMEOUT = _positive_int_env("CELERY_VISIBILITY_TIMEOUT", 3600)
+CELERY_BROKER_TRANSPORT_OPTIONS = {
+    "visibility_timeout": CELERY_VISIBILITY_TIMEOUT,
+    "health_check_interval": 30,
+    "socket_keepalive": True,
+}
 
 CELERY_TIMEZONE = TIME_ZONE
 CELERY_TASK_SERIALIZER = "json"
