@@ -166,7 +166,7 @@ export function InstanceSetupForm() {
                   id="first_name"
                   name="first_name"
                   type="text"
-                  placeholder="Wilber"
+                  placeholder="First name"
                   value={formData.first_name}
                   onChange={(e) => {
                     const validation = validatePersonName(e.target.value);
@@ -189,7 +189,7 @@ export function InstanceSetupForm() {
                   id="last_name"
                   name="last_name"
                   type="text"
-                  placeholder="Wright"
+                  placeholder="Last name"
                   value={formData.last_name}
                   onChange={(e) => {
                     const validation = validatePersonName(e.target.value);
