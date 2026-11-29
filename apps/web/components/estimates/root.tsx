@@ -115,7 +115,7 @@ export const EstimateRoot = observer(function EstimateRoot(props: TEstimateRoot)
                     <AnchorButton
                       variant="primary"
                       size="sm"
-                      href="https://docs.plane.so/core-concepts/projects/run-project#estimate"
+                      href={SETTINGS_DOCS_URLS.estimates}
                       target="_blank"
                       rel="noreferrer"
                       label="here."

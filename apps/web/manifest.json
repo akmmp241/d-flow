@@ -1,12 +1,12 @@
 {
-  "theme_color": "#3579f6",
+  "theme_color": "#0A84DC",
   "background_color": "#ffffff",
   "display": "standalone",
   "scope": "/",
   "start_url": "/",
-  "name": "Plane | Accelerate software development with peace.",
-  "short_name": "Plane",
-  "description": "Plane accelerated the software development by order of magnitude for agencies and product companies.",
+  "name": "d-flow | Simplicity-first open-source project management by Doscom",
+  "short_name": "d-flow",
+  "description": "Simplicity-first, self-hosted open-source project management by Doscom (Dinus Open Source Community).",
   "icons": [
     {
       "src": "/icon-192x192.png",
