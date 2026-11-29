@@ -44,8 +44,13 @@ def _post(api_key, text):
 
 
 @pytest.fixture
-def api_key(create_user):
-    return APIToken.objects.create(user=create_user, label="Log Token").token
+def api_token(create_user):
+    return APIToken.objects.create(user=create_user, label="Log Token")
+
+
+@pytest.fixture
+def api_key(api_token):
+    return api_token.token
 
 
 @pytest.mark.unit
@@ -57,10 +62,12 @@ class TestAPITokenLogAuthenticatedOnly:
         assert response.status_code in (401, 403)
         assert log_data is None
 
-    def test_authenticated_request_is_logged(self, api_key):
-        response, log_data = _post(api_key, "hello")
+    def test_authenticated_request_is_logged(self, api_token):
+        response, log_data = _post(api_token.token, "hello")
 
         assert response.status_code == 200
+        assert log_data["token_identifier"] == str(api_token.id)
+        assert api_token.token not in log_data["token_identifier"]
         assert log_data["body"] == '{"text": "hello"}'
         assert log_data["response_body"] == '{"echo":"hello"}'
         assert log_data["response_code"] == 200

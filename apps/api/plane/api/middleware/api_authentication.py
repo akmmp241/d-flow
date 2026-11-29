@@ -26,7 +26,7 @@ class APIKeyAuthentication(authentication.BaseAuthentication):
     def get_api_token(self, request):
         return request.headers.get(self.auth_header_name)
 
-    def validate_api_token(self, token):
+    def _get_valid_api_token(self, token):
         try:
             api_token = APIToken.objects.get(
                 Q(Q(expired_at__gt=timezone.now()) | Q(expired_at__isnull=True)),
@@ -40,6 +40,10 @@ class APIKeyAuthentication(authentication.BaseAuthentication):
         # save api token last used
         api_token.last_used = timezone.now()
         api_token.save(update_fields=["last_used"])
+        return api_token
+
+    def validate_api_token(self, token):
+        api_token = self._get_valid_api_token(token)
         return (api_token.user, api_token.token)
 
     def authenticate(self, request):
@@ -48,8 +52,12 @@ class APIKeyAuthentication(authentication.BaseAuthentication):
             return None
 
         # Validate the API token
-        user, token = self.validate_api_token(token)
+        api_token = self._get_valid_api_token(token)
 
-        # Mark the underlying Django request, which is the one APITokenLogMiddleware sees
-        getattr(request, "_request", request).api_key_authenticated = True
-        return user, token
+        # Mark the underlying Django request, which is the one APITokenLogMiddleware sees,
+        # with the token's non-secret UUID so logs can be correlated without hashing or
+        # persisting the raw API key.
+        django_request = getattr(request, "_request", request)
+        django_request.api_key_authenticated = True
+        django_request.api_token_id = str(api_token.id)
+        return api_token.user, api_token.token

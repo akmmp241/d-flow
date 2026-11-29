@@ -3,13 +3,10 @@
 # See the LICENSE file for details.
 
 # Python imports
-import hashlib
-import hmac
 import logging
 import time
 
 # Django imports
-from django.conf import settings
 from django.http import HttpRequest
 
 # Third party imports
@@ -136,22 +133,17 @@ class APITokenLogMiddleware:
         return str(redacted)
 
     def process_request(self, request, response, request_body):
-        api_key_header = "X-Api-Key"
-        api_key = request.headers.get(api_key_header)
+        token_identifier = getattr(request, "api_token_id", None)
 
         # Only log requests that authenticated with an API key (marked by APIKeyAuthentication)
-        if not api_key or not getattr(request, "api_key_authenticated", False):
+        if not token_identifier or not getattr(request, "api_key_authenticated", False):
             return
 
         try:
             log_data = {
-                # Tokenize the (high-entropy) API key into a stable, non-reversible
-                # identifier so logs can be correlated to a token without ever
-                # persisting the raw key. A keyed HMAC is used rather than a bare
-                # hash so the digest cannot be precomputed from a known key value.
-                "token_identifier": hmac.new(
-                    settings.SECRET_KEY.encode(), api_key.encode(), hashlib.sha256
-                ).hexdigest(),
+                # Store the authenticated APIToken's non-secret UUID so logs can be
+                # correlated to a token without ever hashing or persisting the raw key.
+                "token_identifier": str(token_identifier),
                 "path": request.path,
                 "method": request.method,
                 "query_params": request.META.get("QUERY_STRING", ""),
