@@ -32,7 +32,7 @@ Plane has two types of API endpoints:
 
 ## Running Tests
 
-The easiest way is the isolated Docker stack; see [`apps/api/tests/RUNNING_TESTS.md`](../../tests/RUNNING_TESTS.md). The commands below run pytest directly and need a local env: from `apps/api`, run `uv sync`, then start Postgres, Redis, RabbitMQ and MinIO (for example with `docker-compose-local.yml`).
+The easiest way is the isolated Docker stack; see [`apps/api/tests/RUNNING_TESTS.md`](../../tests/RUNNING_TESTS.md). The commands below run pytest directly and need a local env: from `apps/api`, run `uv sync`, then start Postgres, Valkey (Redis), and MinIO (for example with `docker-compose-local.yml`).
 
 To run all tests:
 
@@ -127,7 +127,7 @@ When writing tests, follow these guidelines:
 Tests for components that interact with external services should:
 
 1. Use the `mock_redis` and `mock_celery` fixtures for unit and most contract tests, and `mocker.patch(...)` for other services.
-2. For more comprehensive tests, use the Docker test stack in [`RUNNING_TESTS.md`](../../tests/RUNNING_TESTS.md), which runs real Postgres, Redis, RabbitMQ and MinIO.
+2. For more comprehensive tests, use the Docker test stack in [`RUNNING_TESTS.md`](../../tests/RUNNING_TESTS.md), which runs real Postgres, Valkey (Redis), and MinIO.
 
 ## Coverage Reports
 

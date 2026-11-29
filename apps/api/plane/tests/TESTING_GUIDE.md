@@ -138,7 +138,7 @@ The recommended way is the isolated Docker stack described in [`apps/api/tests/R
 docker compose -f docker-compose-test.yml run --rm --build api-tests pytest -m unit
 ```
 
-With a local env (`uv sync` in `apps/api` plus running Postgres, Redis, RabbitMQ and MinIO):
+With a local env (`uv sync` in `apps/api` plus running Postgres, Valkey/Redis, and MinIO):
 
 ```bash
 # Run all tests

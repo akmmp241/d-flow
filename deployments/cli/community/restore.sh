@@ -67,7 +67,7 @@ function restoreData() {
     fi
 
     local volume_suffix
-    volume_suffix="_pgdata|_redisdata|_uploads|_rabbitmq_data"
+    volume_suffix="_pgdata|_redisdata|_uploads"
     local volumes
     volumes=$(docker volume ls -f "name=plane-app" --format "{{.Name}}" | grep -E "$volume_suffix")
     # Check if there are any matching volumes
@@ -83,6 +83,11 @@ function restoreData() {
             local restoreFileName
             restoreFileName=$(basename "$BACKUP_FILE")
             restoreFileName="${restoreFileName%.tar.gz}"
+
+            if [ "$restoreFileName" = "rabbitmq_data" ]; then
+                echo "Skipping legacy $BACKUP_FILE (RabbitMQ has been removed; Celery uses Valkey)"
+                continue
+            fi
 
             local restoreVolName
             restoreVolName="plane-app_${restoreFileName}"

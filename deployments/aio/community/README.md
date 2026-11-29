@@ -22,8 +22,7 @@ The AIO image contains the following services:
 The AIO image requires these external services to be running:
 
 - **PostgreSQL Database**: For data storage
-- **Redis**: For caching and session management
-- **RabbitMQ**: For message queuing
+- **Valkey / Redis**: For caching, real-time sync, and Celery task broker (DB `1` by default, isolated from cache DB `0`)
 - **S3-Compatible Storage**: For file uploads (AWS S3 or MinIO)
 
 ### Required Environment Variables
@@ -34,8 +33,7 @@ You must provide these environment variables:
 
 - `DOMAIN_NAME`: Your domain name or IP address
 - `DATABASE_URL`: PostgreSQL connection string
-- `REDIS_URL`: Redis connection string
-- `AMQP_URL`: RabbitMQ connection string
+- `REDIS_URL`: Valkey/Redis connection string (Celery broker defaults to DB `1` derived from `REDIS_URL`; override with `CELERY_BROKER_URL` or `CELERY_BROKER_REDIS_DB` if needed)
 - `SECRET_KEY`: Django secret key (see [Security & Secrets](#security--secrets))
 - `LIVE_SERVER_SECRET_KEY`: Live server secret (see [Security & Secrets](#security--secrets))
 
@@ -57,7 +55,6 @@ docker run --name d-flow-aio --rm -it \
     -e DOMAIN_NAME=your-domain.com \
     -e DATABASE_URL=postgresql://user:pass@host:port/database \
     -e REDIS_URL=redis://host:port \
-    -e AMQP_URL=amqp://user:pass@host:port/vhost \
     -e AWS_REGION=us-east-1 \
     -e AWS_ACCESS_KEY_ID=your-access-key \
     -e AWS_SECRET_ACCESS_KEY=your-secret-key \
@@ -76,7 +73,6 @@ docker run --name myaio --rm -it \
     -e DOMAIN_NAME=${MYIP} \
     -e DATABASE_URL=postgresql://plane:plane@${MYIP}:15432/plane \
     -e REDIS_URL=redis://${MYIP}:16379 \
-    -e AMQP_URL=amqp://plane:plane@${MYIP}:15673/plane \
     -e AWS_REGION=us-east-1 \
     -e AWS_ACCESS_KEY_ID=5MV45J9NF5TEFZWYCRAX \
     -e AWS_SECRET_ACCESS_KEY=7xMqAiAHsf2UUjMH+EwICXlyJL9TO30m8leEaDsL \
