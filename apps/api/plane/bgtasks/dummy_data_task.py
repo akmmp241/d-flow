@@ -12,7 +12,12 @@ from django.db.models import Max
 
 # Third party imports
 from celery import shared_task
-from faker import Faker
+
+
+def _get_faker():
+    from faker import Faker
+
+    return Faker
 
 # Module imports
 from plane.db.models import (
@@ -42,6 +47,7 @@ from plane.db.models.intake import SourceType
 
 
 def create_project(workspace, user_id):
+    Faker = _get_faker()
     fake = Faker()
     name = fake.name()
     unique_id = str(uuid.uuid4())[:5]
@@ -124,6 +130,7 @@ def create_states(workspace, project, user_id):
 
 
 def create_labels(workspace, project, user_id):
+    Faker = _get_faker()
     fake = Faker()
     Faker.seed(0)
 
@@ -144,6 +151,7 @@ def create_labels(workspace, project, user_id):
 
 
 def create_cycles(workspace, project, user_id, cycle_count):
+    Faker = _get_faker()
     fake = Faker()
     Faker.seed(0)
 
@@ -189,6 +197,7 @@ def create_cycles(workspace, project, user_id, cycle_count):
 
 
 def create_modules(workspace, project, user_id, module_count):
+    Faker = _get_faker()
     fake = Faker()
     Faker.seed(0)
 
@@ -219,6 +228,7 @@ def create_modules(workspace, project, user_id, module_count):
 
 
 def create_pages(workspace, project, user_id, pages_count):
+    Faker = _get_faker()
     fake = Faker()
     Faker.seed(0)
 
@@ -265,6 +275,7 @@ def create_page_labels(workspace, project, user_id, pages_count):
 
 
 def create_issues(workspace, project, user_id, issue_count):
+    Faker = _get_faker()
     fake = Faker()
     Faker.seed(0)
 
