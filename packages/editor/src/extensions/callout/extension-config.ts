@@ -50,9 +50,15 @@ export const CustomCalloutExtensionConfig: CustomCalloutExtensionType = Node.cre
           const logoInUse = attrs["data-logo-in-use"];
           // add callout logo
           if (logoInUse === "emoji") {
-            state.write(
-              `> <img src="${attrs["data-emoji-url"]}" alt="${attrs["data-emoji-unicode"]}" width="30px" />\n`
-            );
+            const emojiUrl = attrs["data-emoji-url"];
+            const emojiUnicode = attrs["data-emoji-unicode"];
+            if (emojiUrl) {
+              state.write(`> <img src="${emojiUrl}" alt="${emojiUnicode}" width="30px" />\n`);
+            } else if (emojiUnicode) {
+              const codePoint = Number(emojiUnicode);
+              const glyph = Number.isFinite(codePoint) ? String.fromCodePoint(codePoint) : emojiUnicode;
+              state.write(`> ${glyph}\n`);
+            }
           } else {
             state.write(`> <icon>${attrs["data-icon-name"]} icon</icon>\n`);
           }

@@ -5,7 +5,6 @@
  */
 
 import { Redis as HocuspocusRedis } from "@hocuspocus/extension-redis";
-import { Redlock } from "@sesamecare-oss/redlock";
 import { OutgoingMessage } from "@hocuspocus/server";
 import type { onConfigurePayload } from "@hocuspocus/server";
 import { logger } from "@plane/logger";
@@ -34,7 +33,11 @@ export class Redis extends HocuspocusRedis {
   async onConfigure(payload: onConfigurePayload) {
     await super.onConfigure(payload);
     // The v3 lock library otherwise SELECTs DB 0 even on a non-zero Redis connection.
-    this.redlock = new Redlock([this.pub], { ...this.redlock.settings, db: getRedisClient().options.db ?? 0 });
+    const RedlockCtor = this.redlock.constructor as new (
+      clients: unknown[],
+      settings: Record<string, unknown>
+    ) => typeof this.redlock;
+    this.redlock = new RedlockCtor([this.pub], { ...this.redlock.settings, db: getRedisClient().options.db ?? 0 });
 
     // Subscribe only after ioredis has completed its initial ready check.
     await waitForRedisReady(this.sub);
