@@ -35,6 +35,8 @@ export const ALLOWED_LICENSES = new Set([
 
 export const FORBIDDEN_PYTHON_PACKAGES = new Set(["scout-apm"]);
 
+const ALLOWED_PYPI_HOSTS = new Set(["pypi.org"]);
+
 const RUNTIME_NODE_DOCKERFILES = ["apps/live/Dockerfile.live", "apps/space/Dockerfile.space"];
 
 /**
@@ -170,6 +172,22 @@ export function checkNpmLicenses({ packages, allowlist, prodOnly = false }) {
   return violations;
 }
 
+export function isAllowedPythonSource(source) {
+  if (!source || typeof source !== "string") return false;
+  const trimmed = source.trim();
+  if (trimmed === 'virtual = "."') return true;
+
+  const registryMatch = /^registry\s*=\s*"([^"]+)"$/.exec(trimmed);
+  if (!registryMatch) return false;
+
+  try {
+    const parsed = new URL(registryMatch[1]);
+    return parsed.protocol === "https:" && ALLOWED_PYPI_HOSTS.has(parsed.host);
+  } catch {
+    return false;
+  }
+}
+
 export function checkPythonLockfile(uvLockContent) {
   const violations = [];
   const pkgs = [];
@@ -187,7 +205,7 @@ export function checkPythonLockfile(uvLockContent) {
         reason: `Forbidden package "${name}" found in apps/api/uv.lock`,
       });
     }
-    if (!source.includes('virtual = "."') && !source.includes("pypi.org")) {
+    if (!isAllowedPythonSource(source)) {
       violations.push({
         scope: "python",
         pkg: `${name}==${version}`,
