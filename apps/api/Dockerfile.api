@@ -73,9 +73,13 @@ COPY package.json package.json
 RUN apk --no-cache add "bash~=5.3"
 COPY ./bin ./bin/
 
-RUN mkdir -p /code/plane/logs
-RUN chmod +x ./bin/*
-RUN chmod -R 777 /code
+RUN addgroup -S app && adduser -S -G app app \
+    && mkdir -p /code/plane/logs /code/staticfiles \
+    && chmod +x ./bin/* \
+    && chown -R app:app /code \
+    && chmod -R u=rwX,go=rX /code
+
+USER app
 
 # Expose container port and run entry point script
 EXPOSE 8000

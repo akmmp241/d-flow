@@ -74,6 +74,13 @@ RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store CI=true pnpm install --o
 # Build only the space package
 RUN pnpm turbo run build --filter=space
 
+# Reinstall production-only dependencies from a clean node_modules so zero
+# devDependencies (including root dev/CI tools such as react-doctor) remain.
+# --ignore-scripts skips the root `prepare: husky` hook after husky is omitted.
+RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
+    rm -rf /app/node_modules /app/apps/*/node_modules /app/packages/*/node_modules && \
+    NODE_ENV=production CI=true pnpm install --prod --offline --frozen-lockfile --ignore-scripts --store-dir=/pnpm/store
+
 # =========================================================================== #
 
 FROM base AS runner
@@ -96,12 +103,20 @@ RUN apk del go 2>/dev/null || true
 # a time.
 RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 
-COPY --from=installer /app/apps/space/build ./apps/space/build
-COPY --from=installer /app/apps/space/node_modules ./apps/space/node_modules
-COPY --from=installer /app/node_modules ./node_modules
+COPY --chown=node:node --from=installer /app/apps/space/build ./apps/space/build
+COPY --chown=node:node --from=installer /app/apps/space/node_modules ./apps/space/node_modules
+COPY --chown=node:node --from=installer /app/node_modules ./node_modules
 
 # esbuild and tsgolint are build-only Go binaries; remove from runtime image to eliminate stdlib CVEs
 RUN find /app/node_modules \( -name 'esbuild' -o -name 'tsgolint' \) -type f -delete 2>/dev/null || true
+
+# Legal guard: ensure non-OSI dev/CI tooling (react-doctor) never leaks into the AGPL-3.0-only runtime image
+RUN matches="$(find /app/node_modules -maxdepth 3 \( -name 'react-doctor@*' -o -name 'oxlint-plugin-react-doctor@*' -o -name 'react-doctor' \))" && \
+    if [ -n "$matches" ]; then \
+        echo "ERROR: non-OSI dev tool (react-doctor) leaked into runtime image:" >&2; \
+        echo "$matches" >&2; \
+        exit 1; \
+    fi
 
 WORKDIR /app/apps/space
 
@@ -110,5 +125,7 @@ EXPOSE 3000
 RUN apk add --no-cache curl
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
   CMD curl -fsS http://127.0.0.1:3000/spaces/ >/dev/null || exit 1
+
+USER node
 
 CMD ["./node_modules/.bin/react-router-serve", "./build/server/index.js"]

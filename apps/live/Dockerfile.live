@@ -47,6 +47,13 @@ ENV TURBO_TELEMETRY_DISABLED=1
 
 RUN pnpm turbo run build --filter=live
 
+# Reinstall production-only dependencies from a clean node_modules so zero
+# devDependencies (including root dev/CI tools such as react-doctor) remain.
+# --ignore-scripts skips the root `prepare: husky` hook after husky is omitted.
+RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
+    rm -rf /app/node_modules /app/apps/*/node_modules /app/packages/*/node_modules && \
+    NODE_ENV=production CI=true pnpm install --prod --offline --frozen-lockfile --ignore-scripts --store-dir=/pnpm/store
+
 # *****************************************************************************
 # STAGE 3: Run the project
 # *****************************************************************************
@@ -69,16 +76,27 @@ RUN apk del go 2>/dev/null || true
 # package at a time.
 RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 
-COPY --from=installer /app/packages ./packages
-COPY --from=installer /app/apps/live/dist ./apps/live/dist
-COPY --from=installer /app/apps/live/node_modules ./apps/live/node_modules
-COPY --from=installer /app/node_modules ./node_modules
-COPY --from=installer /app/apps/live/package.json ./apps/live/package.json
+COPY --chown=node:node --from=installer /app/packages ./packages
+COPY --chown=node:node --from=installer /app/apps/live/dist ./apps/live/dist
+COPY --chown=node:node --from=installer /app/apps/live/node_modules ./apps/live/node_modules
+COPY --chown=node:node --from=installer /app/node_modules ./node_modules
+COPY --chown=node:node --from=installer /app/apps/live/package.json ./apps/live/package.json
 
 # esbuild and tsgolint are build-only Go binaries; remove from runtime image to eliminate stdlib CVEs
 RUN find /app/node_modules \( -name 'esbuild' -o -name 'tsgolint' \) -type f -delete 2>/dev/null || true
 
+# Legal guard: ensure non-OSI dev/CI tooling (react-doctor) never leaks into the AGPL-3.0-only runtime image
+RUN matches="$(find /app/node_modules -maxdepth 3 \( -name 'react-doctor@*' -o -name 'oxlint-plugin-react-doctor@*' -o -name 'react-doctor' \))" && \
+    if [ -n "$matches" ]; then \
+        echo "ERROR: non-OSI dev tool (react-doctor) leaked into runtime image:" >&2; \
+        echo "$matches" >&2; \
+        exit 1; \
+    fi
+
+ENV NODE_ENV=production
 ENV TURBO_TELEMETRY_DISABLED=1
+
+USER node
 
 EXPOSE 3000
 

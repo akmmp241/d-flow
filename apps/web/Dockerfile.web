@@ -105,14 +105,15 @@ RUN cd "$(find /tmp -maxdepth 1 -name 'buildenv_*' -type d | head -1)" && \
 RUN go version -m /usr/bin/caddy | grep -qE 'google\.golang\.org/grpc[[:space:]]v1\.83\.2[[:space:]]' \
     || { echo "caddy was not built against the pinned grpc -- check the go get floors" >&2; exit 1; }
 
-FROM caddy:2.11.4-alpine AS production
+FROM caddy:2.11.7-alpine AS production
 
 # curl is required by the HEALTHCHECK below and is not present in the base image.
 # OS security updates too: --available forces reinstall from the current repos;
 # bump APK_SECURITY_PATCH to bust buildx's cached layer (keyed on this command
 # string), otherwise a rebuild silently re-ships the old packages.
 ARG APK_SECURITY_PATCH=2026-11-23
-RUN echo "apk-security-patch ${APK_SECURITY_PATCH}" && apk update && apk upgrade --no-cache --available && apk add --no-cache curl && rm -rf /var/cache/apk/*
+RUN echo "apk-security-patch ${APK_SECURITY_PATCH}" && apk update && apk upgrade --no-cache --available && apk add --no-cache curl && rm -rf /var/cache/apk/* \
+    && addgroup -S caddy && adduser -S -G caddy caddy
 
 COPY --from=caddy-builder /usr/bin/caddy /usr/bin/caddy
 
@@ -122,6 +123,11 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
   CMD curl -fsS http://127.0.0.1:3000/ >/dev/null || exit 1
 
 COPY --from=installer /app/apps/web/build/client /usr/share/caddy/html
+
+ENV XDG_DATA_HOME=/tmp/caddy/data
+ENV XDG_CONFIG_HOME=/tmp/caddy/config
+
+USER caddy
 
 EXPOSE 3000
 
