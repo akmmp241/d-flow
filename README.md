@@ -38,7 +38,7 @@ contributors.
 ### Requirements
 
 - Docker Engine with Docker Compose (`docker-compose-local.yml` runs the API, workers,
-  Postgres, Valkey, RabbitMQ, and S3-compatible object storage)
+  Postgres, Valkey, and S3-compatible object storage)
 - Node.js 22.22.0 or newer (pinned in `.node-version` and `.mise.toml`)
 - Corepack (`corepack enable pnpm`; version pinned in `package.json`)
 - Python 3.12 and [uv](https://docs.astral.sh/uv/) (only needed to run the API outside Docker)

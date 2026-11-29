@@ -137,11 +137,15 @@ function restoreData() {
 
     # Remove stale extracted source directories from a previous run so tar
     # does not merge new files into old data
-    rm -rf "$DATA_DIR/pgdata" "$DATA_DIR/redisdata" "$DATA_DIR/uploads" "$DATA_DIR/rabbitmq_data"
+    rm -rf "$DATA_DIR/pgdata" "$DATA_DIR/redisdata" "$DATA_DIR/uploads"
 
     # Extract all backup tar files
     for BACKUP_FILE in "$BACKUP_FOLDER"/*.tar.gz; do
         BASE_FILE_NAME=$(basename "$BACKUP_FILE" ".tar.gz")
+        if [ "$BASE_FILE_NAME" = "rabbitmq_data" ]; then
+            echo "Skipping legacy $BASE_FILE_NAME.tar.gz (RabbitMQ has been removed; Celery uses Valkey)"
+            continue
+        fi
         echo "Extracting $BASE_FILE_NAME"
         if ! tar -xzvf "$BACKUP_FILE" -C "$DATA_DIR/"; then
             echo "Error: Failed to extract $BACKUP_FILE"
@@ -150,8 +154,8 @@ function restoreData() {
     done
 
     # Rename extracted directories to match docker-compose volume paths
-    # Backup tars: pgdata, redisdata, uploads, rabbitmq_data
-    # Docker-compose expects: db, redis, minio/uploads, mq
+    # Backup tars: pgdata, redisdata, uploads
+    # Docker-compose expects: db, redis, minio/uploads
 
     if [ -d "$DATA_DIR/pgdata" ]; then
         replaceDir "$DATA_DIR/pgdata" "$DATA_DIR/db" "pgdata -> db"
@@ -164,10 +168,6 @@ function restoreData() {
     if [ -d "$DATA_DIR/uploads" ]; then
         mkdir -p "$DATA_DIR/minio"
         replaceDir "$DATA_DIR/uploads" "$DATA_DIR/minio/uploads" "uploads -> minio/uploads"
-    fi
-
-    if [ -d "$DATA_DIR/rabbitmq_data" ]; then
-        replaceDir "$DATA_DIR/rabbitmq_data" "$DATA_DIR/mq" "rabbitmq_data -> mq"
     fi
 
     # Fix ownership on all restored data

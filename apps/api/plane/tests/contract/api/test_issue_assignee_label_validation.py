@@ -13,8 +13,8 @@ from plane.db.models import Issue, Label, Project, ProjectMember, State, User
 def celery_eager():
     """
     Run Celery tasks synchronously in-process instead of publishing to a
-    broker. There's no RabbitMQ/broker in this local sandbox, and these
-    tests only care about the HTTP response contract, not async delivery.
+    broker. These tests only care about the HTTP response contract, not
+    async delivery.
     """
     original_always_eager = celery_app.conf.task_always_eager
     original_eager_propagates = celery_app.conf.task_eager_propagates

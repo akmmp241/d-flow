@@ -159,7 +159,7 @@ Below are the most import keys you must refer to. _<span style="color: #fcba03">
 
 > HTTPS - The bundled Caddy proxy can issue certificates. Set `SITE_ADDRESS` to your domain (default `:80`, plain HTTP), `CERT_EMAIL` for the ACME account, optionally `CERT_ACME_DNS` for a DNS challenge, and keep `LISTEN_HTTPS_PORT` (default `443`) free.
 
-> External services - To use your own Postgres, Redis, RabbitMQ or S3 instead of the bundled containers, set `DATABASE_URL`, `REDIS_URL`, `AMQP_URL`, and `USE_MINIO=0` with the `AWS_*` values in `plane.env`.
+> External services - To use your own Postgres, Valkey/Redis, or S3 instead of the bundled containers, set `DATABASE_URL`, `REDIS_URL` (and optionally `CELERY_BROKER_URL` or `CELERY_BROKER_REDIS_DB`), and `USE_MINIO=0` with the `AWS_*` values in `plane.env`.
 
 There are many other settings you can play with. We suggest you also set up email (SMTP) so you can invite your teammates onto the platform. SMTP is not set in `plane.env`: configure it in the instance admin at `/god-mode` → Email after you start the services.
 
@@ -409,13 +409,12 @@ Select a Service you want to view the logs for:
    8) Redis
    9) Postgres
    10) Minio
-   11) RabbitMQ
    0) Back to Main Menu
 
 Service: 3
 ```
 
-The Docker Swarm sub-menu lists services 1-9 (no Minio or RabbitMQ). The `admin` and `live` services have no menu entry; view them with `docker compose -f plane-app/docker-compose.yaml logs -f admin` (or `live`).
+The `admin` and `live` services have no menu entry; view them with `docker compose -f plane-app/docker-compose.yaml logs -f admin` (or `live`).
 Select any of the service to view the logs e.g. `3`. Expect something similar to this
 
 ```bash
@@ -472,7 +471,7 @@ Similarly, you can view the logs of other services.
 
 There would a time when you might want to backup your data from docker volumes to external storage like S3 or drives.
 
-The services must be **running**: the backup copies data out of the running `plane-db`, `plane-minio`, `plane-mq` and `plane-redis` containers.
+The services must be **running**: the backup copies data out of the running `plane-db`, `plane-minio` and `plane-redis` containers.
 
 Lets again run the `./setup.sh` command. You will again be prompted with the below options. This time select `7` to Backup the data.
 
@@ -490,12 +489,11 @@ Select a Action you want to perform:
 Action [2]: 7
 ```
 
-In response, you can find the backup folder. It holds `pgdata.tar.gz`, `uploads.tar.gz`, `rabbitmq_data.tar.gz` and `redisdata.tar.gz`.
+In response, you can find the backup folder. It holds `pgdata.tar.gz`, `uploads.tar.gz` and `redisdata.tar.gz`.
 
 ```bash
 Backing up plane-db data...
 Backing up plane-minio data...
-Backing up plane-mq data...
 Backing up plane-redis data...
 
 Backup completed successfully. Backup files are stored in /....../plane-app/backup/20240502-1120
@@ -546,10 +544,6 @@ When you want to restore the previously backed-up data, follow the instructions 
    Found /opt/plane-selfhost/plane-app/backup/20240722-0914/uploads.tar.gz
    .....Restoring plane-app_uploads
    .....Successfully restored volume plane-app_uploads from uploads.tar.gz
-
-   Found /opt/plane-selfhost/plane-app/backup/20240722-0914/rabbitmq_data.tar.gz
-   .....Restoring plane-app_rabbitmq_data
-   .....Successfully restored volume plane-app_rabbitmq_data from rabbitmq_data.tar.gz
 
 
    Restore completed successfully.
