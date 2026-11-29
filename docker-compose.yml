@@ -104,6 +104,17 @@ services:
       args:
         DOCKER_BUILDKIT: 1
     restart: always
+    env_file:
+      - ./apps/live/.env
+    environment:
+      PORT: ${LIVE_PORT:-3000}
+      API_BASE_URL: ${API_BASE_URL:-http://api:8000}
+      WEB_BASE_URL: ${WEB_BASE_URL:-http://web:3000}
+      REDIS_HOST: ${REDIS_HOST:-plane-redis}
+      REDIS_URL: ${REDIS_URL:-redis://plane-redis:6379/}
+    depends_on:
+      - api
+      - plane-redis
 
   plane-db:
     container_name: plane-db
@@ -158,6 +169,8 @@ services:
       context: ./apps/proxy
       dockerfile: Dockerfile.ce
     restart: always
+    env_file:
+      - .env
     ports:
       - ${LISTEN_HTTP_PORT}:80
       - ${LISTEN_HTTPS_PORT}:443
