@@ -7,7 +7,12 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { checkNpmLicenses, checkPythonLockfile, isLicenseExpressionCompatible } from "./check-licenses.mjs";
+import {
+  checkNpmLicenses,
+  checkPythonLockfile,
+  isAllowedPythonSource,
+  isLicenseExpressionCompatible,
+} from "./check-licenses.mjs";
 
 test("accepts OSI and AGPL-3.0-only compatible licenses and compound expressions", () => {
   assert.equal(isLicenseExpressionCompatible("MIT"), true);
@@ -92,9 +97,43 @@ source = { registry = "https://pypi.org/simple" }
 name = "sketchy-pkg"
 version = "1.0.0"
 source = { git = "https://example.com/sketchy.git" }
+
+[[package]]
+name = "spoofed-subdomain"
+version = "1.0.0"
+source = { registry = "https://pypi.org.evil.example/simple" }
+
+[[package]]
+name = "spoofed-path"
+version = "1.0.0"
+source = { registry = "https://evil.example/pypi.org/simple" }
+
+[[package]]
+name = "insecure-http"
+version = "1.0.0"
+source = { registry = "http://pypi.org/simple" }
+
+[[package]]
+name = "non-registry-pypi-host"
+version = "1.0.0"
+source = { git = "https://pypi.org/repo.git" }
 `;
   const { violations } = checkPythonLockfile(badLock);
-  assert.equal(violations.length, 2);
+  assert.equal(violations.length, 6);
   assert.equal(violations[0].pkg, "scout-apm==3.5.3");
   assert.equal(violations[1].pkg, "sketchy-pkg==1.0.0");
+  assert.equal(violations[2].pkg, "spoofed-subdomain==1.0.0");
+  assert.equal(violations[3].pkg, "spoofed-path==1.0.0");
+  assert.equal(violations[4].pkg, "insecure-http==1.0.0");
+  assert.equal(violations[5].pkg, "non-registry-pypi-host==1.0.0");
+});
+
+test("validates Python lockfile sources strictly by parsed HTTPS PyPI host", () => {
+  assert.equal(isAllowedPythonSource('virtual = "."'), true);
+  assert.equal(isAllowedPythonSource('registry = "https://pypi.org/simple"'), true);
+  assert.equal(isAllowedPythonSource('registry = "https://pypi.org.evil.example/simple"'), false);
+  assert.equal(isAllowedPythonSource('registry = "https://evil.example/pypi.org/simple"'), false);
+  assert.equal(isAllowedPythonSource('registry = "https://pypi.org:8443/simple"'), false);
+  assert.equal(isAllowedPythonSource('registry = "http://pypi.org/simple"'), false);
+  assert.equal(isAllowedPythonSource('git = "https://pypi.org/pkg.git"'), false);
 });
