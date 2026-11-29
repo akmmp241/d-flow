@@ -1,0 +1,38 @@
+[
+  {
+    "name": "react-doctor",
+    "version": "0.9.22",
+    "devOnly": true,
+    "declaredLicense": "SEE LICENSE IN LICENSE",
+    "licenseFile": "LICENSE",
+    "licenseFileMustContain": "Modified MIT License",
+    "rationale": "Optional dev/CI static-analysis tool (Million Software Modified MIT, non-OSI). Permitted only in dev/CI and strictly forbidden from production runtime artifacts."
+  },
+  {
+    "name": "oxlint-plugin-react-doctor",
+    "version": "0.9.22",
+    "devOnly": true,
+    "declaredLicense": "SEE LICENSE IN LICENSE",
+    "licenseFile": "LICENSE",
+    "licenseFileMustContain": "Modified MIT License",
+    "rationale": "Transitive plugin of react-doctor (Million Software Modified MIT, non-OSI). Permitted only in dev/CI and strictly forbidden from production runtime artifacts."
+  },
+  {
+    "name": "@sesamecare-oss/redlock",
+    "version": "1.4.0",
+    "devOnly": false,
+    "declaredLicense": "UNLICENSED",
+    "licenseFile": "LICENSE.md",
+    "licenseFileMustContain": "The MIT License (MIT)",
+    "rationale": "Transitive dependency of @hocuspocus/extension-redis@3.4.4. Upstream package.json erroneously declares UNLICENSED while LICENSE.md grants the MIT License."
+  },
+  {
+    "name": "png-js",
+    "version": "2.0.0",
+    "devOnly": false,
+    "declaredLicense": "UNSPECIFIED",
+    "licenseFile": "LICENSE",
+    "licenseFileMustContain": "MIT License",
+    "rationale": "Transitive dependency of @react-pdf/renderer. Upstream package.json omits the license field while LICENSE grants the MIT License."
+  }
+]

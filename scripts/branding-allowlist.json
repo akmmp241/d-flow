@@ -30,7 +30,7 @@
     "rationale": "Legacy intake-bot email recognition is a compatibility identifier, not a public support address."
   },
   {
-    "pathPattern": "^(\\.claude/|deployments/|packages/services/|packages/utils/|apps/api/plane/(?!utils/otlp_endpoints\\.py$|license/utils/instance_value\\.py$|license/management/commands/register_instance\\.py$|license/bgtasks/telemetry_metrics\\.py$|license/api/views/admin\\.py$|license/api/views/configuration\\.py$|db/management/commands/test_email\\.py$|bgtasks/(?:forgot_password|magic_link_code|project_add_user_email|project_invitation|user_activation_email|user_deactivation_email|user_email_update|workspace_invitation)_task\\.py$))",
+    "pathPattern": "^(\\.claude/|packages/services/|packages/utils/|apps/api/plane/(?!utils/otlp_endpoints\\.py$|license/utils/instance_value\\.py$|license/management/commands/register_instance\\.py$|license/bgtasks/telemetry_metrics\\.py$|license/api/views/admin\\.py$|license/api/views/configuration\\.py$|db/management/commands/test_email\\.py$|settings/openapi\\.py$|settings/production\\.py$|bgtasks/workspace_seed_task\\.py$|seeds/data/|bgtasks/(?:forgot_password|magic_link_code|project_add_user_email|project_invitation|user_activation_email|user_deactivation_email|user_email_update|workspace_invitation)_task\\.py$))",
     "rules": ["plane-domain", "plane-email", "upstream-repository", "twitter-handle"],
     "rationale": "Transitional allowlist for upstream areas not yet rebranded; shrink these paths as remaining surfaces are migrated to d-flow."
   }

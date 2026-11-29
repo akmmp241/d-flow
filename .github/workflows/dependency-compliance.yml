@@ -1,0 +1,81 @@
+name: Dependency License & SBOM Compliance
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 3 * * 1" # Weekly Monday 03:00 UTC
+  pull_request:
+    branches:
+      - "preview"
+      - "master"
+      - "main"
+    types:
+      - "opened"
+      - "synchronize"
+      - "reopened"
+      - "ready_for_review"
+  push:
+    branches:
+      - "preview"
+      - "master"
+      - "main"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  license-and-sbom:
+    name: License Gate & SBOM Generation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: .node-version
+
+      - name: Enable Corepack & pnpm
+        run: corepack enable
+
+      - name: Run license compliance unit tests
+        run: node --test scripts/check-licenses.test.mjs
+
+      - name: Install workspace dependencies (frozen lockfile)
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Run full workspace license & Dockerfile compliance gate
+        run: node scripts/check-licenses.mjs --emit-notices THIRD_PARTY_NOTICES.md
+
+      - name: Verify production-only install contains zero non-OSI packages
+        run: |
+          rm -rf node_modules apps/*/node_modules packages/*/node_modules
+          NODE_ENV=production pnpm install --prod --frozen-lockfile --ignore-scripts
+          node scripts/check-licenses.mjs --prod
+
+      - name: Generate SPDX SBOM (Syft)
+        uses: anchore/sbom-action@a930d0ac434e3182448fe678398ba5713717112a # v0.21.0
+        with:
+          path: .
+          format: spdx-json
+          output-file: sbom.spdx.json
+          upload-artifact: false
+
+      - name: Upload SBOM & Third-Party Notices artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: dependency-compliance-${{ github.sha }}
+          path: |
+            sbom.spdx.json
+            THIRD_PARTY_NOTICES.md
+          if-no-files-found: error
+          retention-days: 30
