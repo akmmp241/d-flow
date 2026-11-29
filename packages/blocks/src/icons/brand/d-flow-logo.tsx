@@ -17,7 +17,7 @@ export function DFlowLogo({ width = "80", height = "80", className, color = "#0A
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       role="img"
-      aria-label="d-flow"
+      aria-label="DFlow"
       className={className}
       {...props}
     >
