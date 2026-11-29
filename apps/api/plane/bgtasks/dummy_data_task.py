@@ -13,12 +13,6 @@ from django.db.models import Max
 # Third party imports
 from celery import shared_task
 
-
-def _get_faker():
-    from faker import Faker
-
-    return Faker
-
 # Module imports
 from plane.db.models import (
     Workspace,
@@ -44,6 +38,12 @@ from plane.db.models import (
     IntakeIssue,
 )
 from plane.db.models.intake import SourceType
+
+
+def _get_faker():
+    from faker import Faker
+
+    return Faker
 
 
 def create_project(workspace, user_id):
