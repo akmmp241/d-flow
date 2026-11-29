@@ -6,7 +6,14 @@
 
 import { observer } from "mobx-react";
 import { Button } from "@makeplane/propel/components/button";
-import { Dialog, DialogActions, DialogBody, DialogContent, DialogMain, DialogTitle } from "@makeplane/propel/components/dialog";
+import {
+  Dialog,
+  DialogActions,
+  DialogBody,
+  DialogContent,
+  DialogMain,
+  DialogTitle,
+} from "@makeplane/propel/components/dialog";
 import { Icon } from "@makeplane/propel/components/icon";
 import { Github, PagesOutline } from "@makeplane/propel/icons";
 import packageJson from "package.json";
@@ -32,7 +39,9 @@ export const PaidPlanUpgradeModal = observer(function PaidPlanUpgradeModal(props
     >
       <DialogContent size="lg" aria-labelledby="dflow-legal-notices-title">
         <DialogMain>
-          <DialogTitle id="dflow-legal-notices-title">d-flow — Open-Source Edition (v{packageJson.version})</DialogTitle>
+          <DialogTitle id="dflow-legal-notices-title">
+            d-flow — Open-Source Edition (v{packageJson.version})
+          </DialogTitle>
           <DialogBody tabIndex={0}>
             <div className="space-y-4 text-body-sm-regular text-secondary">
               <p className="text-primary">
@@ -40,7 +49,9 @@ export const PaidPlanUpgradeModal = observer(function PaidPlanUpgradeModal(props
               </p>
 
               <div className="space-y-2 rounded-md border border-subtle bg-layer-1 p-3.5 text-body-xs-regular">
-                <h3 className="text-body-xs-semibold text-primary">License &amp; Appropriate Legal Notices (AGPL-3.0-only)</h3>
+                <h3 className="text-body-xs-semibold text-primary">
+                  License &amp; Appropriate Legal Notices (AGPL-3.0-only)
+                </h3>
                 <p>
                   Original work &copy; 2023&ndash;present Plane Software, Inc. and contributors. Modifications &copy;
                   2026&ndash;present Doscom (Dinus Open Source Community) and contributors.
@@ -103,7 +114,7 @@ export const PaidPlanUpgradeModal = observer(function PaidPlanUpgradeModal(props
                 size="sm"
                 stretch="auto"
                 nativeButton={false}
-                render={<a href={DFLOW_REPO_URL} target="_blank" rel="noopener noreferrer" />}
+                render={<a href={DFLOW_REPO_URL} target="_blank" rel="noopener noreferrer" aria-label="Source Code" />}
                 icon={<Icon icon={Github} />}
                 label="Source Code"
               />
@@ -112,7 +123,14 @@ export const PaidPlanUpgradeModal = observer(function PaidPlanUpgradeModal(props
                 size="sm"
                 stretch="auto"
                 nativeButton={false}
-                render={<a href={DFLOW_LICENSE_URL} target="_blank" rel="noopener noreferrer" />}
+                render={
+                  <a
+                    href={DFLOW_LICENSE_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="View AGPL-3.0 License"
+                  />
+                }
                 icon={<Icon icon={PagesOutline} />}
                 label="View AGPL-3.0 License"
               />
