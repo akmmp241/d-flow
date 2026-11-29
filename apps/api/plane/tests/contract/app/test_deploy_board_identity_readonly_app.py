@@ -168,11 +168,12 @@ class TestPublicBoardProjectScope:
     Requests are authenticated so the anonymous rate limit does not apply.
     """
 
-    @pytest.mark.parametrize("suffix", ["meta/", "settings/", "states/", "members/", f"issues/{uuid4()}/comments/"])
+    @pytest.mark.parametrize("suffix", ["meta/", "settings/", "states/", "members/", "issues/{issue_id}/comments/"])
     def test_mismatched_board_is_not_found(self, session_client, other_project, board, suffix):
         DeployBoard.objects.filter(pk=board.pk).update(entity_identifier=other_project.id)
 
-        response = session_client.get(f"/api/public/anchor/{board.anchor}/{suffix}")
+        path = suffix.format(issue_id=uuid4())
+        response = session_client.get(f"/api/public/anchor/{board.anchor}/{path}")
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
 
