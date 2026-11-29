@@ -79,31 +79,29 @@ export const SingleIntegrationCard = observer(function SingleIntegrationCard({ i
 
     setDeletingIntegration(true);
 
-    await integrationService
-      .deleteWorkspaceIntegration(workspaceSlug, workspaceIntegrationId ?? "")
-      .then(() => {
-        mutate<IWorkspaceIntegration[]>(
-          WORKSPACE_INTEGRATIONS(workspaceSlug),
-          (prevData) => prevData?.filter((i) => i.id !== workspaceIntegrationId),
-          false
-        );
-        setDeletingIntegration(false);
+    try {
+      await integrationService.deleteWorkspaceIntegration(workspaceSlug, workspaceIntegrationId ?? "");
+      mutate<IWorkspaceIntegration[]>(
+        WORKSPACE_INTEGRATIONS(workspaceSlug),
+        (prevData) => prevData?.filter((i) => i.id !== workspaceIntegrationId),
+        false
+      );
+      setDeletingIntegration(false);
 
-        setToast({
-          type: "success",
-          title: "Deleted successfully!",
-          message: `${integration.title} integration deleted successfully.`,
-        });
-      })
-      .catch(() => {
-        setDeletingIntegration(false);
-
-        setToast({
-          type: "error",
-          title: "Error!",
-          message: `${integration.title} integration could not be deleted. Please try again.`,
-        });
+      setToast({
+        type: "success",
+        title: "Deleted successfully!",
+        message: `${integration.title} integration deleted successfully.`,
       });
+    } catch {
+      setDeletingIntegration(false);
+
+      setToast({
+        type: "error",
+        title: "Error!",
+        message: `${integration.title} integration could not be deleted. Please try again.`,
+      });
+    }
   };
 
   const isInstalled = Array.isArray(workspaceIntegrations)
