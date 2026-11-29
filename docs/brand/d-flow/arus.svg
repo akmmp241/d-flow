@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" color="#0A84DC" role="img">
+  <title>d-flow · Arus</title>
+  <g fill="currentColor">
+    <g fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round">
+      <path d="M13 50h12c20 0 14-28 36-28h21"/>
+      <path d="M13 64h18c21 0 16-28 37-28h14"/>
+      <path d="M13 78h25c21 0 16-28 37-28h7"/>
+    </g>
+  </g>
+</svg>
