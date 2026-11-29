@@ -52,7 +52,7 @@ You must provide these environment variables:
 ### Basic Usage
 
 ```bash
-docker run --name plane-aio --rm -it \
+docker run --name d-flow-aio --rm -it \
     -p 80:80 \
     -e DOMAIN_NAME=your-domain.com \
     -e DATABASE_URL=postgresql://user:pass@host:port/database \
@@ -64,7 +64,7 @@ docker run --name plane-aio --rm -it \
     -e AWS_S3_BUCKET_NAME=your-bucket \
     -e SECRET_KEY=your-unique-secret-key \
     -e LIVE_SERVER_SECRET_KEY=your-unique-live-server-secret \
-    makeplane/plane-aio-community:latest
+    ghcr.io/akmmp241/d-flow-aio:latest
 ```
 
 ### Example with IP Address
@@ -85,7 +85,7 @@ docker run --name myaio --rm -it \
     -e FILE_SIZE_LIMIT=10485760 \
     -e SECRET_KEY=$(openssl rand -hex 32) \
     -e LIVE_SERVER_SECRET_KEY=$(openssl rand -hex 32) \
-    makeplane/plane-aio-community:latest
+    ghcr.io/akmmp241/d-flow-aio:latest
 ```
 
 ## Configuration Options
@@ -140,15 +140,15 @@ To build the AIO image yourself:
 
 ```bash
 cd deployments/aio/community
-IMAGE_NAME=myplane-aio ./build.sh --release=v1.5.0
+IMAGE_NAME=my-d-flow-aio ./build.sh --release=v1.5.1
 ```
 
-`build.sh` does not build the image itself. It prepares `dist/plane.env` and `dist/Caddyfile`, then prints the `docker build ... --build-arg PLANE_VERSION=<release>` command to run next.
+`build.sh` does not build the image itself. It prepares `dist/plane.env` and `dist/Caddyfile`, then prints the `docker build ... --build-arg DFLOW_VERSION=<release>` command to run next.
 
 Available build options:
 
-- `--release`: Plane version to build (required)
-- `--image-name`: Custom image name (default: `makeplane/plane-aio-community`, or the `IMAGE_NAME` env var)
+- `--release`: d-flow version to build (required)
+- `--image-name`: Custom image name (default: `ghcr.io/akmmp241/d-flow-aio`, or the `IMAGE_NAME` env var)
 
 ## Troubleshooting
 
@@ -192,4 +192,4 @@ At startup the container writes the variables above into `/app/plane.env` and th
 
 ## Support
 
-For issues and support, see the [AIO self-hosting docs](https://developers.plane.so/self-hosting/methods/docker-aio), ask on the [Forum](https://forum.plane.so), or open a [GitHub issue](https://github.com/makeplane/plane/issues).
+For issues and support, see the [d-flow repository](https://github.com/akmmp241/d-flow) or open a [GitHub issue](https://github.com/akmmp241/d-flow/issues).

@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 
-BRANCH=${BRANCH:-master}
+BRANCH=${BRANCH:-preview}
 SERVICE_FOLDER=plane-app
 SCRIPT_DIR=$PWD
 PLANE_INSTALL_DIR=$PWD/$SERVICE_FOLDER
-export APP_RELEASE="stable"
-export DOCKERHUB_USER=makeplane
+export APP_RELEASE="latest"
+export DOCKERHUB_USER=ghcr.io/akmmp241
+export IMAGE_REGISTRY=${IMAGE_REGISTRY:-ghcr.io/akmmp241}
 
-export GH_REPO=makeplane/plane
+export GH_REPO=akmmp241/d-flow
 export RELEASE_DOWNLOAD_URL="https://github.com/$GH_REPO/releases/download"
 export FALLBACK_DOWNLOAD_URL="https://raw.githubusercontent.com/$GH_REPO/$BRANCH/deployments/cli/community"
 
@@ -626,12 +627,12 @@ if [ -f "$DOCKER_ENV_PATH" ]; then
     APP_RELEASE=$(getEnvValue "APP_RELEASE" "$DOCKER_ENV_PATH")
 
     if [ -z "$DOCKERHUB_USER" ]; then
-        DOCKERHUB_USER=makeplane
+        DOCKERHUB_USER=ghcr.io/akmmp241
         updateEnvFile "DOCKERHUB_USER" "$DOCKERHUB_USER" "$DOCKER_ENV_PATH"
     fi
 
     if [ -z "$APP_RELEASE" ]; then
-        APP_RELEASE=stable
+        APP_RELEASE=latest
         updateEnvFile "APP_RELEASE" "$APP_RELEASE" "$DOCKER_ENV_PATH"
     fi
 fi

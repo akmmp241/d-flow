@@ -1,4 +1,5 @@
-ARG PLANE_VERSION=v0.27.1
+ARG IMAGE_REGISTRY=ghcr.io/akmmp241
+ARG DFLOW_VERSION=latest
 FROM --platform=$BUILDPLATFORM tonistiigi/binfmt AS binfmt
 
 # **************************************************
@@ -6,12 +7,12 @@ FROM --platform=$BUILDPLATFORM tonistiigi/binfmt AS binfmt
 # **************************************************
 FROM node:22-alpine AS node
 
-FROM makeplane/plane-frontend:${PLANE_VERSION} AS web-img
-FROM makeplane/plane-backend:${PLANE_VERSION} AS backend-img
-FROM makeplane/plane-space:${PLANE_VERSION} AS space-img
-FROM makeplane/plane-admin:${PLANE_VERSION} AS admin-img
-FROM makeplane/plane-live:${PLANE_VERSION} AS live-img
-FROM makeplane/plane-proxy:${PLANE_VERSION} AS proxy-img
+FROM ${IMAGE_REGISTRY}/d-flow-web:${DFLOW_VERSION} AS web-img
+FROM ${IMAGE_REGISTRY}/d-flow-api:${DFLOW_VERSION} AS backend-img
+FROM ${IMAGE_REGISTRY}/d-flow-space:${DFLOW_VERSION} AS space-img
+FROM ${IMAGE_REGISTRY}/d-flow-admin:${DFLOW_VERSION} AS admin-img
+FROM ${IMAGE_REGISTRY}/d-flow-live:${DFLOW_VERSION} AS live-img
+FROM ${IMAGE_REGISTRY}/d-flow-proxy:${DFLOW_VERSION} AS proxy-img
 
 # **************************************************
 #  STAGE 1: Runner

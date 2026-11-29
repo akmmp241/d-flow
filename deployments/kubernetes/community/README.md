@@ -1,15 +1,14 @@
-# Helm Chart: Plane Community
+# Kubernetes Deployment: d-flow
 
-Click on the below link to access the helm chart instructions.
+d-flow publishes multi-architecture container images to GitHub Container Registry (GHCR) under `ghcr.io/akmmp241`:
 
-[![Artifact Hub](https://img.shields.io/endpoint?url=https://artifacthub.io/badge/repository/makeplane)](https://artifacthub.io/packages/helm/makeplane/plane-ce)
+- `ghcr.io/akmmp241/d-flow-web:latest`
+- `ghcr.io/akmmp241/d-flow-admin:latest`
+- `ghcr.io/akmmp241/d-flow-space:latest`
+- `ghcr.io/akmmp241/d-flow-live:latest`
+- `ghcr.io/akmmp241/d-flow-api:latest`
+- `ghcr.io/akmmp241/d-flow-proxy:latest`
 
-Quick install:
+> **Note:** d-flow is an independent fork maintained by Doscom and does not use Plane's hosted Helm repository. To deploy on Kubernetes, configure your manifests or Helm values to pull the `ghcr.io/akmmp241/d-flow-*` images above along with PostgreSQL, Valkey/Redis, RabbitMQ, and S3-compatible object storage.
 
-```bash
-helm repo add makeplane https://helm.plane.so/
-helm repo update
-helm install plane makeplane/plane-ce --namespace plane-ce --create-namespace
-```
-
-See the [Kubernetes self-hosting guide](https://developers.plane.so/self-hosting/methods/kubernetes) for the values you need to set (domain, ingress, external services).
+See the [d-flow repository](https://github.com/akmmp241/d-flow) and root [`docker-compose.yml`](../../../docker-compose.yml) for required environment variables and service wiring.
