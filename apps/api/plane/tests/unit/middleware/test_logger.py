@@ -6,16 +6,13 @@
 Unit tests for APITokenLogMiddleware.
 
 Covers the credential-hygiene guarantees of the external API request logger:
-- the raw API key is never persisted (a non-reversible hash is stored instead)
+- the raw API key is never persisted (the token's non-secret UUID is stored instead)
 - sensitive request headers are redacted before being logged
 """
 
-import hashlib
-import hmac
 from unittest.mock import Mock, patch
 
 import pytest
-from django.conf import settings
 from django.contrib.auth.models import AnonymousUser
 from django.http import HttpResponse
 from django.test import RequestFactory
@@ -36,6 +33,7 @@ def middleware():
 @pytest.mark.unit
 class TestAPITokenLogMiddleware:
     API_KEY = "plane_api_supersecretvalue"
+    TOKEN_ID = "12345678-1234-5678-1234-567812345678"
     AUTHORIZATION = "Bearer secret-bearer-token"
     COOKIE = "sessionid=secret-session-value"
 
@@ -48,19 +46,17 @@ class TestAPITokenLogMiddleware:
         )
         request.user = AnonymousUser()
         request.api_key_authenticated = True
+        request.api_token_id = self.TOKEN_ID
         response = HttpResponse(b"{}")
         with patch("plane.middleware.logger.process_logs") as process_logs:
             middleware.process_request(request, response, request_body=b"")
             assert process_logs.delay.called
             return process_logs.delay.call_args.kwargs["log_data"]
 
-    def test_token_identifier_is_hashed_not_plaintext(self, middleware, request_factory):
+    def test_token_identifier_is_token_id_not_plaintext(self, middleware, request_factory):
         log_data = self._captured_log_data(middleware, request_factory)
 
-        expected_hash = hmac.new(
-            settings.SECRET_KEY.encode(), self.API_KEY.encode(), hashlib.sha256
-        ).hexdigest()
-        assert log_data["token_identifier"] == expected_hash
+        assert log_data["token_identifier"] == self.TOKEN_ID
         assert self.API_KEY not in log_data["token_identifier"]
 
     def test_sensitive_headers_are_redacted(self, middleware, request_factory):
@@ -75,6 +71,17 @@ class TestAPITokenLogMiddleware:
     def test_no_log_without_api_key(self, middleware, request_factory):
         request = request_factory.get("/api/v1/workspaces/")
         request.user = AnonymousUser()
+        with patch("plane.middleware.logger.process_logs") as process_logs:
+            middleware.process_request(request, HttpResponse(b"{}"), request_body=b"")
+            assert not process_logs.delay.called
+
+    def test_no_log_without_token_id(self, middleware, request_factory):
+        request = request_factory.get(
+            "/api/v1/workspaces/",
+            HTTP_X_API_KEY=self.API_KEY,
+        )
+        request.user = AnonymousUser()
+        request.api_key_authenticated = True
         with patch("plane.middleware.logger.process_logs") as process_logs:
             middleware.process_request(request, HttpResponse(b"{}"), request_body=b"")
             assert not process_logs.delay.called
