@@ -1,12 +1,48 @@
+# Local development backend stack.
+# Frontend apps (`web`, `admin`, `space`, `live`) run on the host via `pnpm dev`.
+# Configuration is read from the single root `.env` (created by `./setup.sh`).
+
+x-api-local-env: &api-local-env
+  DEBUG: ${DEBUG:-1}
+  SECRET_KEY: ${SECRET_KEY:-dflow-local-dev-secret-key-not-for-production}
+  LIVE_SERVER_SECRET_KEY: ${LIVE_SERVER_SECRET_KEY:-dflow-local-dev-live-secret}
+  POSTGRES_USER: ${POSTGRES_USER:-dflow}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dflow}
+  POSTGRES_DB: ${POSTGRES_DB:-dflow}
+  POSTGRES_HOST: db
+  POSTGRES_PORT: "5432"
+  DATABASE_URL: ${DATABASE_URL:-postgresql://${POSTGRES_USER:-dflow}:${POSTGRES_PASSWORD:-dflow}@db:5432/${POSTGRES_DB:-dflow}}
+  REDIS_HOST: valkey
+  REDIS_PORT: "6379"
+  REDIS_URL: ${REDIS_URL:-redis://valkey:6379/0}
+  USE_MINIO: "0"
+  AWS_REGION: ${AWS_REGION:-us-east-1}
+  AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-${STORAGE_ACCESS_KEY:-dflow}}
+  AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-${STORAGE_SECRET_KEY:-dflow-local-dev-storage-secret}}
+  AWS_S3_ENDPOINT_URL: ${AWS_S3_ENDPOINT_URL:-http://localhost:9000}
+  AWS_S3_BUCKET_NAME: ${AWS_S3_BUCKET_NAME:-uploads}
+  FILE_SIZE_LIMIT: ${FILE_SIZE_LIMIT:-5242880}
+  CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:3001,http://localhost:3002,http://localhost:3100}
+  WEB_URL: http://localhost:8000
+  APP_BASE_URL: http://localhost:3000
+  APP_BASE_PATH: ""
+  ADMIN_BASE_URL: http://localhost:3001
+  ADMIN_BASE_PATH: /god-mode
+  SPACE_BASE_URL: http://localhost:3002
+  SPACE_BASE_PATH: /spaces
+  LIVE_BASE_URL: http://localhost:3100
+  LIVE_BASE_PATH: /live
+  API_KEY_RATE_LIMIT: ${API_KEY_RATE_LIMIT:-60/minute}
+
 services:
-  plane-redis:
+  valkey:
     image: valkey/valkey:7.2.11-alpine
     restart: unless-stopped
     command: valkey-server --appendonly yes --appendfsync everysec --maxmemory-policy noeviction
     networks:
       - dev_env
     volumes:
-      - redisdata:/data
+      - valkeydata:/data
     ports:
       - "6379:6379"
     healthcheck:
@@ -15,32 +51,33 @@ services:
       timeout: 3s
       retries: 10
 
-  plane-minio:
+  storage:
     image: docker.io/pgsty/silo:RELEASE.2026-09-16T00-00-00Z
     restart: unless-stopped
     networks:
       - dev_env
     entrypoint: >
       /bin/sh -c "
-      mkdir -p /export/${AWS_S3_BUCKET_NAME} &&
+      mkdir -p /export/${AWS_S3_BUCKET_NAME:-uploads} &&
       silo server /export --console-address ':9090' &
-      sleep 5 &&
-      mc alias set myminio http://localhost:9000 ${AWS_ACCESS_KEY_ID} ${AWS_SECRET_ACCESS_KEY} &&
-      mc mb myminio/${AWS_S3_BUCKET_NAME} -p || true
-      && tail -f /dev/null
+      sleep 3 &&
+      mc alias set local http://localhost:9000 ${AWS_ACCESS_KEY_ID:-${STORAGE_ACCESS_KEY:-dflow}} ${AWS_SECRET_ACCESS_KEY:-${STORAGE_SECRET_KEY:-dflow-local-dev-storage-secret}} &&
+      mc mb local/${AWS_S3_BUCKET_NAME:-uploads} -p || true &&
+      tail -f /dev/null
       "
     volumes:
       - uploads:/export
     env_file:
-      - .env
+      - path: .env
+        required: false
     environment:
-      MINIO_ROOT_USER: ${AWS_ACCESS_KEY_ID}
-      MINIO_ROOT_PASSWORD: ${AWS_SECRET_ACCESS_KEY}
+      MINIO_ROOT_USER: ${AWS_ACCESS_KEY_ID:-${STORAGE_ACCESS_KEY:-dflow}}
+      MINIO_ROOT_PASSWORD: ${AWS_SECRET_ACCESS_KEY:-${STORAGE_SECRET_KEY:-dflow-local-dev-storage-secret}}
     ports:
       - "9000:9000"
       - "9090:9090"
 
-  plane-db:
+  db:
     image: postgres:15.7-alpine
     restart: unless-stopped
     networks:
@@ -49,11 +86,20 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
     env_file:
-      - .env
+      - path: .env
+        required: false
     environment:
+      POSTGRES_USER: ${POSTGRES_USER:-dflow}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dflow}
+      POSTGRES_DB: ${POSTGRES_DB:-dflow}
       PGDATA: /var/lib/postgresql/data
     ports:
       - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-dflow} -d ${POSTGRES_DB:-dflow}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
   api:
     build:
@@ -68,10 +114,16 @@ services:
       - ./apps/api:/code
     command: ./bin/docker-entrypoint-api-local.sh
     env_file:
-      - ./apps/api/.env
+      - path: .env
+        required: false
+    environment:
+      <<: *api-local-env
+      RUN_MIGRATIONS: "1"
     depends_on:
-      - plane-db
-      - plane-redis
+      db:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
     ports:
       - "8000:8000"
 
@@ -88,51 +140,21 @@ services:
       - ./apps/api:/code
     command: ./bin/docker-entrypoint-worker.sh
     env_file:
-      - ./apps/api/.env
+      - path: .env
+        required: false
+    environment:
+      <<: *api-local-env
+      CELERY_EMBED_BEAT: "1"
     depends_on:
-      - api
-      - plane-db
-      - plane-redis
-
-  beat-worker:
-    build:
-      context: ./apps/api
-      dockerfile: Dockerfile.dev
-      args:
-        DOCKER_BUILDKIT: 1
-    restart: unless-stopped
-    networks:
-      - dev_env
-    volumes:
-      - ./apps/api:/code
-    command: ./bin/docker-entrypoint-beat.sh
-    env_file:
-      - ./apps/api/.env
-    depends_on:
-      - api
-      - plane-db
-      - plane-redis
-
-  migrator:
-    build:
-      context: ./apps/api
-      dockerfile: Dockerfile.dev
-      args:
-        DOCKER_BUILDKIT: 1
-    restart: "no"
-    networks:
-      - dev_env
-    volumes:
-      - ./apps/api:/code
-    command: ./bin/docker-entrypoint-migrator.sh --settings=plane.settings.local
-    env_file:
-      - ./apps/api/.env
-    depends_on:
-      - plane-db
-      - plane-redis
+      db:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+      api:
+        condition: service_started
 
 volumes:
-  redisdata:
+  valkeydata:
   uploads:
   pgdata:
 

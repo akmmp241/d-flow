@@ -87,9 +87,6 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Prepare test environment
-        run: cp apps/api/.env.example apps/api/.env
-
       - name: Run API unit tests
         run: docker compose -f docker-compose-test.yml run --rm --build api-tests pytest -m unit
 

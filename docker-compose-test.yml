@@ -1,7 +1,5 @@
 # Docker Compose for running the API pytest suite in a contained environment.
-#
-# Prerequisite:
-#   ./setup.sh    # creates apps/api/.env (and the other env files) from .env.example
+# Self-contained with safe test defaults; no prior `./setup.sh` is required.
 #
 # Usage:
 #   # Run the full suite (defaults to `pytest`):
@@ -13,14 +11,6 @@
 #
 #   # Tear down (removes ephemeral volumes and the test network):
 #   docker compose -f docker-compose-test.yml down -v
-#
-# Notes:
-# - Postgres / Valkey / MinIO start with health checks; the test
-#   runner only starts once each dependency is healthy.
-# - Data dirs are tmpfs so every run begins from a clean state.
-# - Env vars come from apps/api/.env (the same file the local stack uses); tests
-#   use plane.settings.test, which inherits from common and reads DATABASE_URL,
-#   REDIS_URL, etc. from the environment.
 
 services:
   test-db:
@@ -28,15 +18,16 @@ services:
     networks:
       - test_env
     env_file:
-      - ./apps/api/.env
+      - path: .env
+        required: false
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-plane}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-plane}
-      POSTGRES_DB: ${POSTGRES_DB:-plane}
+      POSTGRES_USER: ${POSTGRES_USER:-dflow}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dflow-test-password}
+      POSTGRES_DB: ${POSTGRES_DB:-dflow}
     tmpfs:
       - /var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-plane} -d ${POSTGRES_DB:-plane}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-dflow} -d ${POSTGRES_DB:-dflow}"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -58,16 +49,17 @@ services:
     networks:
       - test_env
     env_file:
-      - ./apps/api/.env
+      - path: .env
+        required: false
     environment:
-      MINIO_ROOT_USER: ${AWS_ACCESS_KEY_ID:-access-key}
-      MINIO_ROOT_PASSWORD: ${AWS_SECRET_ACCESS_KEY:-secret-key}
+      MINIO_ROOT_USER: ${AWS_ACCESS_KEY_ID:-test-access-key}
+      MINIO_ROOT_PASSWORD: ${AWS_SECRET_ACCESS_KEY:-test-secret-key-value}
     entrypoint: >
       /bin/sh -c "
       mkdir -p /export/${AWS_S3_BUCKET_NAME:-uploads} &&
       silo server /export --console-address ':9090' &
       sleep 3 &&
-      mc alias set local http://localhost:9000 ${AWS_ACCESS_KEY_ID:-access-key} ${AWS_SECRET_ACCESS_KEY:-secret-key} &&
+      mc alias set local http://localhost:9000 ${AWS_ACCESS_KEY_ID:-test-access-key} ${AWS_SECRET_ACCESS_KEY:-test-secret-key-value} &&
       mc mb local/${AWS_S3_BUCKET_NAME:-uploads} -p || true &&
       tail -f /dev/null
       "
@@ -88,15 +80,23 @@ services:
     networks:
       - test_env
     env_file:
-      - ./apps/api/.env
+      - path: .env
+        required: false
     environment:
       DJANGO_SETTINGS_MODULE: plane.settings.test
-      # Override service hostnames to point at the test-only services above.
+      SECRET_KEY: ${SECRET_KEY:-dflow-test-only-secret-key-do-not-use-in-production}
+      LIVE_SERVER_SECRET_KEY: ${LIVE_SERVER_SECRET_KEY:-dflow-test-only-live-secret}
       POSTGRES_HOST: test-db
-      DATABASE_URL: postgresql://${POSTGRES_USER:-plane}:${POSTGRES_PASSWORD:-plane}@test-db:5432/${POSTGRES_DB:-plane}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-dflow}:${POSTGRES_PASSWORD:-dflow-test-password}@test-db:5432/${POSTGRES_DB:-dflow}
       REDIS_HOST: test-redis
       REDIS_URL: redis://test-redis:6379/
+      USE_MINIO: "0"
+      AWS_REGION: us-east-1
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-test-access-key}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-test-secret-key-value}
       AWS_S3_ENDPOINT_URL: http://test-minio:9000
+      AWS_S3_BUCKET_NAME: ${AWS_S3_BUCKET_NAME:-uploads}
+      WEB_URL: http://localhost:8000
       # Magic-link tests mock the celery delay but the view first checks that
       # EMAIL_HOST is configured. Set a placeholder so the check passes.
       EMAIL_HOST: test-smtp.invalid

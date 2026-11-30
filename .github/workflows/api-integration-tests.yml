@@ -30,9 +30,6 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Prepare test environment
-        run: cp apps/api/.env.example apps/api/.env
-
       - name: Apply migrations against fresh Postgres
         run: docker compose -f docker-compose-test.yml run --rm --build api-tests python manage.py migrate --noinput
 
@@ -48,9 +45,6 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-
-      - name: Prepare test environment
-        run: cp apps/api/.env.example apps/api/.env
 
       - name: Run API contract and smoke tests
         run: docker compose -f docker-compose-test.yml run --rm --build api-tests pytest -m "contract or smoke" -n auto

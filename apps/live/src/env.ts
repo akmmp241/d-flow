@@ -4,17 +4,23 @@
  * See the LICENSE file for details.
  */
 
+import path from "node:path";
 import * as dotenv from "dotenv";
 import { z } from "zod";
 
 dotenv.config();
+dotenv.config({ path: path.resolve(process.cwd(), "../../.env") });
+
+const isProduction = process.env.NODE_ENV === "production";
 
 // Environment variable validation
 const envSchema = z.object({
   APP_VERSION: z.string().default("1.0.0"),
   HOSTNAME: z.string().optional(),
-  PORT: z.string().default("3000"),
-  API_BASE_URL: z.string().url("API_BASE_URL must be a valid URL"),
+  PORT: z.string().default(isProduction ? "3000" : "3100"),
+  API_BASE_URL: isProduction
+    ? z.string().url("API_BASE_URL must be a valid URL")
+    : z.string().url("API_BASE_URL must be a valid URL").default("http://localhost:8000"),
   // CORS configuration
   CORS_ALLOWED_ORIGINS: z.string().default(""),
   // Live running location
@@ -27,7 +33,7 @@ const envSchema = z.object({
   // Redis configuration
   REDIS_HOST: z.string().optional(),
   REDIS_PORT: z.string().default("6379").transform(Number),
-  REDIS_URL: z.string().optional(),
+  REDIS_URL: isProduction ? z.string().optional() : z.string().default("redis://localhost:6379/"),
 });
 
 const validateEnv = () => {

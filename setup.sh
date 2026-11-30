@@ -1,113 +1,82 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026-present Doscom (Dinus Open Source Community) and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+# See the LICENSE file for details.
 
 # DFlow development setup script
-# This script prepares the local development environment by setting up all necessary .env files
+# Creates the single root .env with generated random secrets and installs workspace dependencies.
 # https://github.com/akmmp241/d-flow
 
-# Set colors for output messages
+set -euo pipefail
+
 GREEN='\033[0;32m'
 BLUE='\033[0;34m'
 YELLOW='\033[1;33m'
 RED='\033[0;31m'
 BOLD='\033[1m'
-NC='\033[0m' # No Color
+NC='\033[0m'
 
-# Print header
+export LC_ALL=C
+export LC_CTYPE=C
+
+rand_alnum() {
+    local length=$1
+    dd if=/dev/urandom bs=1024 count=1 2>/dev/null | tr -dc 'A-Za-z0-9' | cut -c1-"$length"
+}
+
+rand_lower() {
+    local length=$1
+    dd if=/dev/urandom bs=1024 count=1 2>/dev/null | tr -dc 'a-z0-9' | cut -c1-"$length"
+}
+
+set_env_var() {
+    local file=$1
+    local key=$2
+    local value=$3
+    if grep -q "^${key}=" "$file"; then
+        KEY="$key" VAL="$value" awk '
+            index($0, ENVIRON["KEY"] "=") == 1 { print ENVIRON["KEY"] "=" ENVIRON["VAL"]; next }
+            { print }
+        ' "$file" > "${file}.tmp" && mv "${file}.tmp" "$file"
+    else
+        printf '%s=%s\n' "$key" "$value" >> "$file"
+    fi
+}
+
 echo -e "${BOLD}${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
 echo -e "${BOLD}${BLUE}               DFlow - Development Environment (Doscom)              ${NC}"
 echo -e "${BOLD}${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
 echo -e "${BOLD}Setting up your development environment...${NC}\n"
 
-# Function to handle file copying with error checking
-copy_env_file() {
-    local source=$1
-    local destination=$2
-
-    if [ ! -f "$source" ]; then
-        echo -e "${RED}Error: Source file $source does not exist.${NC}"
-        return 1
-    fi
-
-    cp "$source" "$destination"
-
-    if [ $? -eq 0 ]; then
-        echo -e "${GREEN}✓${NC} Copied $destination"
-    else
-        echo -e "${RED}✗${NC} Failed to copy $destination"
-        return 1
-    fi
-}
-
-# Export character encoding settings for macOS compatibility
-export LC_ALL=C
-export LC_CTYPE=C
-echo -e "${YELLOW}Setting up environment files...${NC}"
-
-# Copy all environment example files
-services=("" "web" "api" "space" "admin" "live")
-success=true
-
-for service in "${services[@]}"; do
-    if [ "$service" == "" ]; then
-        # Handle root .env file
-        prefix="./"
-    else
-        # Handle service .env files in apps folder
-        prefix="./apps/$service/"
-    fi
-
-    copy_env_file "${prefix}.env.example" "${prefix}.env" || success=false
-done
-
-# Generate SECRET_KEY for Django
-if [ -f "./apps/api/.env" ]; then
-    echo -e "\n${YELLOW}Generating Django SECRET_KEY...${NC}"
-    SECRET_KEY=$(tr -dc 'a-z0-9' < /dev/urandom | head -c50)
-
-    if [ -z "$SECRET_KEY" ]; then
-        echo -e "${RED}Error: Failed to generate SECRET_KEY.${NC}"
-        echo -e "${RED}Ensure 'tr' and 'head' commands are available on your system.${NC}"
-        success=false
-    else
-        echo -e "SECRET_KEY=\"$SECRET_KEY\"" >> ./apps/api/.env
-        echo -e "${GREEN}✓${NC} Added SECRET_KEY to apps/api/.env"
-    fi
-else
-    echo -e "${RED}✗${NC} apps/api/.env not found. SECRET_KEY not added."
-    success=false
-fi
-
-# Generate object-storage (MinIO) credentials; the root and API env files must share them
-echo -e "\n${YELLOW}Generating object-storage credentials...${NC}"
-storage_access_key=$(tr -dc 'A-Za-z0-9' < /dev/urandom | head -c20)
-storage_secret_key=$(tr -dc 'A-Za-z0-9' < /dev/urandom | head -c40)
-for env_file in ./.env ./apps/api/.env; do
-    if [ -f "$env_file" ] && sed -i.bak \
-        -e "s/^AWS_ACCESS_KEY_ID=.*/AWS_ACCESS_KEY_ID=\"$storage_access_key\"/" \
-        -e "s/^AWS_SECRET_ACCESS_KEY=.*/AWS_SECRET_ACCESS_KEY=\"$storage_secret_key\"/" "$env_file"; then
-        rm -f "$env_file.bak"
-        echo -e "${GREEN}✓${NC} Added AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY to $env_file"
-    else
-        echo -e "${RED}✗${NC} Failed to set object-storage credentials in $env_file"
-        success=false
-    fi
-done
-
-# Activate pnpm (version set in package.json)
-corepack enable pnpm || success=false
-# Install Node dependencies
-pnpm install || success=false
-
-# Summary
-echo -e "\n${YELLOW}Setup status:${NC}"
-if [ "$success" = true ]; then
-    echo -e "${GREEN}✓${NC} Environment setup completed successfully!\n"
-    echo -e "${BOLD}Next steps:${NC}"
-    echo -e "1. Review the .env files in each folder if needed"
-    echo -e "2. Start the services with: ${BOLD}docker compose -f docker-compose-local.yml up -d${NC}"
-    echo -e "\n${GREEN}Happy coding! 🚀${NC}"
-else
-    echo -e "${RED}✗${NC} Some issues occurred during setup. Please check the errors above.\n"
-    echo -e "For help, visit: ${BLUE}https://github.com/akmmp241/d-flow/issues${NC}"
+if [ ! -f "./.env.example" ]; then
+    echo -e "${RED}Error: ./.env.example not found.${NC}"
     exit 1
 fi
+
+FORCE=false
+if [ "${1:-}" = "--force" ]; then
+    FORCE=true
+fi
+
+if [ -f "./.env" ] && [ "$FORCE" = false ]; then
+    echo -e "${YELLOW}•${NC} Existing ./.env found (keeping current values; pass --force to regenerate)."
+else
+    cp "./.env.example" "./.env"
+    suffix=$(rand_lower 6)
+    set_env_var "./.env" "COMPOSE_PROJECT_NAME" "d-flow-${suffix}"
+    set_env_var "./.env" "SECRET_KEY" "$(rand_lower 50)"
+    set_env_var "./.env" "LIVE_SERVER_SECRET_KEY" "$(rand_alnum 40)"
+    set_env_var "./.env" "POSTGRES_PASSWORD" "$(rand_alnum 24)"
+    set_env_var "./.env" "STORAGE_SECRET_KEY" "$(rand_alnum 40)"
+    echo -e "${GREEN}✓${NC} Created ./.env with generated secrets (project: d-flow-${suffix})"
+fi
+
+# Activate pnpm (version pinned in package.json) and install workspace dependencies
+corepack enable pnpm
+pnpm install
+
+echo -e "\n${GREEN}✓${NC} Development setup completed successfully!\n"
+echo -e "${BOLD}Next steps:${NC}"
+echo -e "1. Start the local backend stack: ${BOLD}docker compose -f docker-compose-local.yml up -d${NC}"
+echo -e "2. Start the frontend & live dev servers: ${BOLD}pnpm dev${NC}"
+echo -e "\n${GREEN}Happy coding!${NC}"
