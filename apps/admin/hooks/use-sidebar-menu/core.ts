@@ -7,7 +7,6 @@
 // plane imports
 import {
   AiStarFourOutline,
-  ImageOutline,
   LockOutline,
   MailOutline,
   SettingsOutline,
@@ -16,7 +15,7 @@ import {
 // types
 import type { TSidebarMenuItem } from "./types";
 
-export type TCoreSidebarMenuKey = "general" | "email" | "workspace" | "authentication" | "ai" | "image";
+export type TCoreSidebarMenuKey = "general" | "email" | "workspace" | "authentication" | "ai";
 
 export const coreSidebarMenuLinks: Record<TCoreSidebarMenuKey, TSidebarMenuItem> = {
   general: {
@@ -48,11 +47,5 @@ export const coreSidebarMenuLinks: Record<TCoreSidebarMenuKey, TSidebarMenuItem>
     name: "Artificial intelligence",
     description: "Configure your OpenAI creds.",
     href: `/ai/`,
-  },
-  image: {
-    Icon: ImageOutline,
-    name: "Images in DFlow",
-    description: "Allow third-party image libraries.",
-    href: `/image/`,
   },
 };
