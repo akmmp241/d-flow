@@ -208,12 +208,16 @@ def _cors_settings(cors_allowed_origins, base_urls):
 
 
 # CORS Settings
+_resolved_web_url = os.environ.get("WEB_URL") or os.environ.get("APP_URL")
 cors_origins_raw = os.environ.get("CORS_ALLOWED_ORIGINS", "")
 # filter out empty strings
 cors_allowed_origins = [origin.strip() for origin in cors_origins_raw.split(",") if origin.strip()]
 CORS_ALLOWED_ORIGINS, CORS_ALLOW_ALL_ORIGINS, CORS_ALLOW_CREDENTIALS = _cors_settings(
     cors_allowed_origins,
-    [os.environ.get(name) for name in ("WEB_URL", "APP_BASE_URL", "ADMIN_BASE_URL", "SPACE_BASE_URL", "LIVE_BASE_URL")],
+    [
+        _resolved_web_url,
+        *(os.environ.get(name) for name in ("APP_BASE_URL", "ADMIN_BASE_URL", "SPACE_BASE_URL", "LIVE_BASE_URL")),
+    ],
 )
 
 CORS_ALLOW_HEADERS = [*default_headers, "X-API-Key"]
@@ -344,9 +348,19 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 # Email settings
 EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
 
+def _resolve_use_minio() -> bool:
+    raw = os.environ.get("USE_MINIO")
+    if raw is not None and raw.strip() != "":
+        return int(raw) == 1
+    mode = os.environ.get("STORAGE_MODE", "").strip().lower()
+    if mode:
+        return mode == "local"
+    return False
+
+
 # Storage Settings
 # Use Minio settings
-USE_MINIO = int(os.environ.get("USE_MINIO", 0)) == 1
+USE_MINIO = _resolve_use_minio()
 
 STORAGES = {"staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"}}
 STORAGES["default"] = {"BACKEND": "plane.settings.storage.S3Storage"}
@@ -367,7 +381,7 @@ AWS_QUERYSTRING_AUTH = False
 AWS_S3_FILE_OVERWRITE = False
 AWS_S3_ENDPOINT_URL = os.environ.get("AWS_S3_ENDPOINT_URL", None) or os.environ.get("MINIO_ENDPOINT_URL", None)
 if AWS_S3_ENDPOINT_URL and USE_MINIO:
-    parsed_url = urlparse(os.environ.get("WEB_URL", "http://localhost"))
+    parsed_url = urlparse(_resolved_web_url or "http://localhost")
     AWS_S3_CUSTOM_DOMAIN = f"{parsed_url.netloc}/{AWS_STORAGE_BUCKET_NAME}"
     AWS_S3_URL_PROTOCOL = f"{parsed_url.scheme}:"
 
@@ -554,7 +568,7 @@ def _cookies_secure(web_url, cors_allowed_origins, app_base_url=None):
 
 # Cookie Settings
 SESSION_COOKIE_SECURE = _cookies_secure(
-    os.environ.get("WEB_URL"), cors_allowed_origins, app_base_url=os.environ.get("APP_BASE_URL")
+    _resolved_web_url, cors_allowed_origins, app_base_url=os.environ.get("APP_BASE_URL")
 )
 SESSION_COOKIE_HTTPONLY = True
 SESSION_ENGINE = "plane.db.models.session"
@@ -603,7 +617,7 @@ LIVE_BASE_PATH = os.environ.get("LIVE_BASE_PATH", "/live/")
 LIVE_URL = urljoin(LIVE_BASE_URL, LIVE_BASE_PATH) if LIVE_BASE_URL else None
 
 # WEB URL
-WEB_URL = os.environ.get("WEB_URL")
+WEB_URL = _resolved_web_url
 
 HARD_DELETE_AFTER_DAYS = int(os.environ.get("HARD_DELETE_AFTER_DAYS", 60))
 

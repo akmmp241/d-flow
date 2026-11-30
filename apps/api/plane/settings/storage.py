@@ -46,12 +46,25 @@ class S3Storage(S3Boto3Storage):
         # Use the SIGNED_URL_EXPIRATION environment variable for the expiration time (default: 3600 seconds)
         self.signed_url_expiration = int(os.environ.get("SIGNED_URL_EXPIRATION", "3600"))
 
-        if os.environ.get("USE_MINIO") == "1":
-            # Determine protocol based on environment variable
-            if os.environ.get("MINIO_ENDPOINT_SSL") == "1":
+        use_minio_raw = os.environ.get("USE_MINIO")
+        if use_minio_raw is not None and use_minio_raw.strip() != "":
+            use_minio = use_minio_raw.strip() == "1"
+        else:
+            use_minio = os.environ.get("STORAGE_MODE", "").strip().lower() == "local"
+
+        if use_minio:
+            # Determine protocol: explicit MINIO_ENDPOINT_SSL wins; otherwise infer HTTPS from WEB_URL/APP_URL
+            minio_ssl = os.environ.get("MINIO_ENDPOINT_SSL", "").strip()
+            if minio_ssl == "1":
                 endpoint_protocol = "https"
-            else:
+            elif minio_ssl == "0":
                 endpoint_protocol = request.scheme if request else "http"
+            else:
+                web_url = (os.environ.get("WEB_URL") or os.environ.get("APP_URL") or "").strip().lower()
+                if web_url.startswith("https://"):
+                    endpoint_protocol = "https"
+                else:
+                    endpoint_protocol = request.scheme if request else "http"
             # Create an S3 client for MinIO
             self.s3_client = boto3.client(
                 "s3",
