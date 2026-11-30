@@ -68,7 +68,10 @@ def can_modify_asset(user, asset):
         # Workspace admins act as admins in the projects they belong to, as in allow_permission
         if role is not None and workspace_role == ROLE.ADMIN.value:
             role = ROLE.ADMIN.value
-        if asset.entity_type == FileAsset.EntityTypeContext.PROJECT_COVER:
+        if asset.entity_type in (
+            FileAsset.EntityTypeContext.PROJECT_COVER,
+            FileAsset.EntityTypeContext.PROJECT_LOGO,
+        ):
             return role == ROLE.ADMIN.value
 
     if asset.created_by_id == user.id and role is not None:
@@ -289,8 +292,11 @@ class WorkspaceFileAssetEndpoint(BaseAPIView):
     def get_entity_id_field(self, entity_type, entity_id):
         # A workspace logo has no entity field: its workspace is always the URL workspace
 
-        # Project Cover
-        if entity_type == FileAsset.EntityTypeContext.PROJECT_COVER:
+        # Project Cover and Logo
+        if entity_type in (
+            FileAsset.EntityTypeContext.PROJECT_COVER,
+            FileAsset.EntityTypeContext.PROJECT_LOGO,
+        ):
             return {"project_id": entity_id}
 
         # User Avatar and Cover
@@ -593,6 +599,7 @@ class StaticFileAssetEndpoint(BaseAPIView):
             FileAsset.EntityTypeContext.USER_COVER,
             FileAsset.EntityTypeContext.WORKSPACE_LOGO,
             FileAsset.EntityTypeContext.PROJECT_COVER,
+            FileAsset.EntityTypeContext.PROJECT_LOGO,
         ]:
             return Response(
                 {"error": "Invalid entity type.", "status": False},
@@ -840,8 +847,11 @@ class ProjectBulkAssetEndpoint(BaseAPIView):
             )
 
         # Check if the asset is uploaded
-        if asset.entity_type == FileAsset.EntityTypeContext.PROJECT_COVER:
-            # Check against the project the cover is about to be set on
+        if asset.entity_type in (
+            FileAsset.EntityTypeContext.PROJECT_COVER,
+            FileAsset.EntityTypeContext.PROJECT_LOGO,
+        ):
+            # Check against the project the asset is about to be bound to
             asset.project_id = project_id
             if not can_modify_asset(request.user, asset):
                 return Response(
@@ -849,7 +859,8 @@ class ProjectBulkAssetEndpoint(BaseAPIView):
                     status=status.HTTP_403_FORBIDDEN,
                 )
             assets.update(project_id=project_id)
-            [self.save_project_cover(asset, project_id) for asset in assets]
+            if asset.entity_type == FileAsset.EntityTypeContext.PROJECT_COVER:
+                [self.save_project_cover(asset, project_id) for asset in assets]
 
         # Only bind to an entity of this workspace and project. Anything else leaves the
         # assets unbound, like an entity that no longer exists.
@@ -909,8 +920,11 @@ class DuplicateAssetEndpoint(BaseAPIView):
     def get_entity_id_field(self, entity_type, entity_id):
         # A workspace logo has no entity field: its workspace is always the URL workspace
 
-        # Project Cover
-        if entity_type == FileAsset.EntityTypeContext.PROJECT_COVER:
+        # Project Cover and Logo
+        if entity_type in (
+            FileAsset.EntityTypeContext.PROJECT_COVER,
+            FileAsset.EntityTypeContext.PROJECT_LOGO,
+        ):
             return {"project_id": entity_id}
 
         # User Avatar and Cover

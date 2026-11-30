@@ -5,6 +5,7 @@
  */
 
 import { useState } from "react";
+import { useParams } from "next/navigation";
 import { Controller, useFormContext } from "react-hook-form";
 // plane imports
 import { ETabIndices } from "@plane/constants";
@@ -12,12 +13,17 @@ import { useTranslation } from "@plane/i18n";
 import { EmojiPicker, Logo } from "@plane/blocks/emoji-icon-picker";
 import { CloseOutline } from "@makeplane/propel/icons";
 // plane types
+import { EFileAssetType } from "@plane/types";
 import type { IProject } from "@plane/types";
 // plane ui
 import { getTabIndex } from "@plane/utils";
 // components
 import { CoverImage } from "@/components/common/cover-image";
 import { ImagePickerPopover } from "@/components/core/image-picker-popover";
+// services
+import { FileService } from "@/services/file.service";
+
+const fileService = new FileService();
 
 type Props = {
   handleClose: () => void;
@@ -30,6 +36,7 @@ type Props = {
 
 function ProjectCreateHeader(props: Props) {
   const { handleClose, isMobile = false, handleFormOnChange, isClosable = true } = props;
+  const { workspaceSlug } = useParams();
   const { watch, control, setValue } = useFormContext<IProject>();
   const { t } = useTranslation();
   // derived values
@@ -37,6 +44,19 @@ function ProjectCreateHeader(props: Props) {
 
   const [isOpen, setIsOpen] = useState(false);
   const { getIndex } = getTabIndex(ETabIndices.PROJECT_CREATE, isMobile);
+
+  const handleProjectLogoUpload = async (file: File) => {
+    if (!workspaceSlug) throw new Error("Workspace is required to upload project icon.");
+    const res = await fileService.uploadWorkspaceAsset(
+      workspaceSlug.toString(),
+      {
+        entity_identifier: "",
+        entity_type: EFileAssetType.PROJECT_LOGO,
+      },
+      file
+    );
+    return res.asset_url;
+  };
 
   const hasCoverImage = Boolean(coverImage);
 
@@ -99,14 +119,14 @@ function ProjectCreateHeader(props: Props) {
                   <Logo logo={value} size={20} />
                 </span>
               }
-              onChange={(val: any) => {
+              onChange={(val) => {
                 let logoValue = {};
 
                 if (val?.type === "emoji")
                   logoValue = {
                     value: val.value,
                   };
-                else if (val?.type === "icon") logoValue = val.value;
+                else if (val?.type === "icon" || val?.type === "image") logoValue = val.value;
 
                 const newLogoProps = {
                   in_use: val?.type,
@@ -119,8 +139,10 @@ function ProjectCreateHeader(props: Props) {
                 handleFormOnChange?.();
                 setIsOpen(false);
               }}
+              onImageUpload={workspaceSlug ? handleProjectLogoUpload : undefined}
               defaultIconColor={value?.in_use && value.in_use === "icon" ? value.icon?.color : undefined}
-              defaultOpen={value?.in_use && value.in_use === "emoji" ? "emoji" : "icon"}
+              defaultImageUrl={value?.in_use === "image" ? value.image?.url : undefined}
+              defaultOpen={value?.in_use ?? "icon"}
             />
           )}
         />

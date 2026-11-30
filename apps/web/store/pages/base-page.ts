@@ -460,7 +460,7 @@ export class BasePage extends ExtendedBasePage implements TBasePage {
           value: value.value,
           url: undefined,
         };
-      else if (value?.type === "icon") logoValue = value.value;
+      else if (value?.type === "icon" || value?.type === "image") logoValue = value.value;
 
       const logoProps: TLogoProps = {
         in_use: value?.type,

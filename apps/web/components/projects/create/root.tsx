@@ -79,6 +79,10 @@ export const CreateProjectForm = observer(function CreateProjectForm(props: TCre
           await updateCoverImageStatus(res.id, coverImage);
           await updateProject(workspaceSlug.toString(), res.id, { cover_image_url: coverImage });
         }
+        const logoImageUrl = formData.logo_props?.in_use === "image" ? formData.logo_props.image?.url : undefined;
+        if (logoImageUrl) {
+          await updateCoverImageStatus(res.id, logoImageUrl);
+        }
         setToast({
           type: "success",
           title: t("success"),

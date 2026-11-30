@@ -31,6 +31,7 @@ import { handleCoverImageChange } from "@/helpers/cover-image.helper";
 import { useProject } from "@/hooks/store/use-project";
 import { usePlatformOS } from "@/hooks/use-platform-os";
 // services
+import { FileService } from "@/services/file.service";
 import { ProjectService } from "@/services/project";
 // local imports
 import { ProjectNetworkIcon } from "./project-network-icon";
@@ -42,6 +43,7 @@ export interface IProjectDetailsForm {
   isAdmin: boolean;
 }
 const projectService = new ProjectService();
+const fileService = new FileService();
 
 export function ProjectDetailsForm(props: IProjectDetailsForm) {
   const { project, workspaceSlug, projectId, isAdmin } = props;
@@ -208,6 +210,18 @@ export function ProjectDetailsForm(props: IProjectDetailsForm) {
     }, 300);
   };
 
+  const handleProjectLogoUpload = async (file: File) => {
+    const res = await fileService.uploadWorkspaceAsset(
+      workspaceSlug,
+      {
+        entity_identifier: project.id,
+        entity_type: EFileAssetType.PROJECT_LOGO,
+      },
+      file
+    );
+    return res.asset_url;
+  };
+
   const hasCoverImage = Boolean(coverImage);
 
   return (
@@ -233,15 +247,14 @@ export function ProjectDetailsForm(props: IProjectDetailsForm) {
                   className="flex items-center justify-center"
                   buttonClassName="flex size-[52px] shrink-0 items-center justify-center rounded-lg bg-layer-3/50"
                   label={<Logo logo={value} size={28} />}
-                  // TODO: fix types
-                  onChange={(val: any) => {
+                  onChange={(val) => {
                     let logoValue = {};
 
                     if (val?.type === "emoji")
                       logoValue = {
                         value: val.value,
                       };
-                    else if (val?.type === "icon") logoValue = val.value;
+                    else if (val?.type === "icon" || val?.type === "image") logoValue = val.value;
 
                     onChange({
                       in_use: val?.type,
@@ -249,8 +262,10 @@ export function ProjectDetailsForm(props: IProjectDetailsForm) {
                     });
                     setIsOpen(false);
                   }}
+                  onImageUpload={handleProjectLogoUpload}
                   defaultIconColor={value?.in_use && value.in_use === "icon" ? value?.icon?.color : undefined}
-                  defaultOpen={value.in_use && value.in_use === "emoji" ? "emoji" : "icon"}
+                  defaultImageUrl={value?.in_use === "image" ? value.image?.url : undefined}
+                  defaultOpen={value?.in_use ?? "icon"}
                   disabled={!isAdmin}
                 />
               )}

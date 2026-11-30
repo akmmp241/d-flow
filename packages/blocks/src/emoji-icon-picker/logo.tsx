@@ -8,6 +8,7 @@
 // should be after the imported here rather than some below helper functions as it is in the original file
 
 import useFontFaceObserver from "use-font-face-observer";
+import { getFileURL } from "@plane/utils";
 // types
 import type { Logo as LogoType } from "../types/logo";
 // local imports
@@ -36,10 +37,16 @@ export function Logo({ logo, size = 16, type = "material" }: LogoProps) {
   // Early returns for loading/empty states
   if (!logo || !logo.in_use) return loadingSkeleton;
 
-  const { in_use, emoji, icon } = logo;
-  const value = in_use === "emoji" ? emoji?.value : icon?.name;
+  const { in_use, emoji, icon, image } = logo;
+  const value = in_use === "emoji" ? emoji?.value : in_use === "icon" ? icon?.name : image?.url;
 
   if (!value) return loadingSkeleton;
+
+  // Image rendering
+  if (in_use === "image") {
+    const src = getFileURL(value) ?? value;
+    return <img src={src} alt="" style={{ height: size, width: size }} className="shrink-0 rounded-sm object-cover" />;
+  }
 
   // Emoji rendering
   if (in_use === "emoji") {

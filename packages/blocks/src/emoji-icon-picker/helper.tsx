@@ -15,14 +15,25 @@ export type ChangeHandlerPayload =
         name: string;
         color: string;
       };
+    }
+  | {
+      type: "image";
+      value: {
+        url: string;
+      };
     };
 
-export type EmojiIconPickerType = "emoji" | "icon";
+export type EmojiIconPickerType = "emoji" | "icon" | "image";
 
 export type IconsListConfig = {
   defaultColor: string;
   onChange: (val: { name: string; color: string }) => void;
   searchDisabled?: boolean;
+};
+
+const toHex = (value: number): string => {
+  const hexValue = value.toString(16);
+  return hexValue.length === 1 ? "0" + hexValue : hexValue;
 };
 
 /**
@@ -59,12 +70,6 @@ export const adjustColorForContrast = (hex: string): string => {
     g = Math.max(0, g - 50);
     b = Math.max(0, b - 50);
   }
-
-  // Convert RGB back to hex
-  const toHex = (value: number): string => {
-    const hex = value.toString(16);
-    return hex.length === 1 ? "0" + hex : hex;
-  };
 
   return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
 };

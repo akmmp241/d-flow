@@ -85,6 +85,7 @@ export function CalloutBlockLogoSelector(props: Props) {
               },
             };
           }
+          if (val.type === "image") return;
           // update node attributes
           updateAttributes({
             "data-logo-in-use": val.type,

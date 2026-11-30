@@ -15,6 +15,7 @@ import { EmojiRoot } from "./emoji/emoji";
 import type { ChangeHandlerPayload, EmojiIconPickerType } from "./helper";
 import { emojiToString } from "./helper";
 import { IconRoot } from "./icon/icon-root";
+import { ImageUploadRoot } from "./image/image-root";
 
 export type EmojiPickerProps = {
   isOpen: boolean;
@@ -23,11 +24,13 @@ export type EmojiPickerProps = {
   className?: string;
   closeOnSelect?: boolean;
   defaultIconColor?: string;
+  defaultImageUrl?: string;
   defaultOpen?: EmojiIconPickerType;
   disabled?: boolean;
   dropdownClassName?: string;
   label: React.ReactNode;
   onChange: (value: ChangeHandlerPayload) => void;
+  onImageUpload?: (file: File) => Promise<string>;
   placement?: Placement;
   searchDisabled?: boolean;
   searchPlaceholder?: string;
@@ -45,11 +48,13 @@ export function EmojiPicker(props: EmojiPickerProps) {
     buttonClassName,
     closeOnSelect = true,
     defaultIconColor = "#6d7b8a",
+    defaultImageUrl,
     defaultOpen = "emoji",
     disabled = false,
     dropdownClassName,
     label,
     onChange,
+    onImageUpload,
     placement = "bottom-start",
     searchDisabled = false,
     searchPlaceholder,
@@ -102,6 +107,17 @@ export function EmojiPicker(props: EmojiPickerProps) {
     [onChange, closeOnSelect, handleOpenChange]
   );
 
+  const handleImageChange = useCallback(
+    (url: string) => {
+      onChange({
+        type: "image",
+        value: { url },
+      });
+      if (closeOnSelect) handleOpenChange(false);
+    },
+    [onChange, closeOnSelect, handleOpenChange]
+  );
+
   const tabs = useMemo(
     () =>
       [
@@ -135,18 +151,39 @@ export function EmojiPicker(props: EmojiPickerProps) {
             />
           ),
         },
+        onImageUpload
+          ? {
+              key: "image",
+              label: "Image",
+              content: (
+                <ImageUploadRoot
+                  defaultImageUrl={defaultImageUrl}
+                  onUpload={onImageUpload}
+                  onChange={handleImageChange}
+                />
+              ),
+            }
+          : null,
       ].filter((tab): tab is NonNullable<typeof tab> => !!tab),
     [
       defaultIconColor,
+      defaultImageUrl,
       searchDisabled,
       resolvedSearchPlaceholder,
       iconType,
       searchQuery,
       handleEmojiChange,
       handleIconChange,
+      handleImageChange,
+      onImageUpload,
       showEmojiTab,
     ]
   );
+
+  const resolvedDefaultTab = useMemo(() => {
+    if (tabs.some((tab) => tab.key === defaultOpen)) return defaultOpen;
+    return tabs[0]?.key ?? "icon";
+  }, [tabs, defaultOpen]);
 
   return (
     <Popover open={isOpen} onOpenChange={handleOpenChange}>
@@ -177,7 +214,7 @@ export function EmojiPicker(props: EmojiPickerProps) {
         }}
       >
         <div className={cn("flex min-h-0 flex-col", dropdownClassName)}>
-          <Tabs variant="contained" stretch="full" defaultValue={showEmojiTab ? defaultOpen : "icon"}>
+          <Tabs variant="contained" stretch="full" defaultValue={resolvedDefaultTab}>
             {tabs.length > 1 && (
               <TabsList>
                 {tabs.map((tab) => (
