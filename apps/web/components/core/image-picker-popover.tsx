@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import React, { useState, useRef, useCallback } from "react";
+import React, { useState, useRef, useCallback, useEffect } from "react";
 import { useParams } from "next/navigation";
 import { useDropzone } from "react-dropzone";
 // plane imports
@@ -24,6 +24,8 @@ type Props = {
   label: string | React.ReactNode;
   value: string | null;
   onChange: (data: string) => void;
+  onRemove?: () => void;
+  uploadOnly?: boolean;
   disabled?: boolean;
   tabIndex?: number;
   isProfileCover?: boolean;
@@ -45,9 +47,20 @@ const TAB_OPTIONS = [
 const fileService = new FileService();
 
 export function ImagePickerPopover(props: Props) {
-  const { label, value, onChange, disabled = false, tabIndex, isProfileCover = false, projectId } = props;
+  const {
+    label,
+    value,
+    onChange,
+    onRemove,
+    uploadOnly = false,
+    disabled = false,
+    tabIndex,
+    isProfileCover = false,
+    projectId,
+  } = props;
   // states
   const [image, setImage] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [isImageUploading, setIsImageUploading] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   // router params
@@ -55,8 +68,20 @@ export function ImagePickerPopover(props: Props) {
 
   const imagePickerRef = useRef<HTMLDivElement>(null);
 
+  useEffect(() => {
+    if (!image) {
+      setPreviewUrl(null);
+      return;
+    }
+    const objectUrl = URL.createObjectURL(image);
+    setPreviewUrl(objectUrl);
+    return () => {
+      URL.revokeObjectURL(objectUrl);
+    };
+  }, [image]);
+
   const onDrop = useCallback((acceptedFiles: File[]) => {
-    setImage(acceptedFiles[0]);
+    setImage(acceptedFiles[0] ?? null);
   }, []);
 
   const { getRootProps, getInputProps, isDragActive, fileRejections } = useDropzone({
@@ -67,6 +92,12 @@ export function ImagePickerPopover(props: Props) {
 
   const handleStaticImageSelect = (imageUrl: string) => {
     onChange(imageUrl);
+    setIsOpen(false);
+  };
+
+  const handleRemove = () => {
+    setImage(null);
+    onRemove?.();
     setIsOpen(false);
   };
 
@@ -124,11 +155,98 @@ export function ImagePickerPopover(props: Props) {
     }
   };
 
+  const renderUploadPanel = () => (
+    <div className="flex h-full w-full flex-col gap-y-2">
+      <div className="flex w-full flex-1 items-center gap-3">
+        <div
+          {...getRootProps()}
+          className={`relative grid h-full w-full cursor-pointer place-items-center rounded-lg p-12 text-center focus:ring-2 focus:ring-accent-strong focus:ring-offset-2 focus:outline-none ${
+            (image === null && isDragActive) || !value ? "border-2 border-dashed border-subtle hover:bg-surface-2" : ""
+          }`}
+        >
+          {image !== null || (value && value !== "") ? (
+            <>
+              <div className="absolute top-1 right-1 z-40">
+                <Button type="button" variant="tertiary" size="xs" stretch="auto" label="Edit" />
+              </div>
+              <img
+                src={previewUrl ?? getCoverImageDisplayURL(value, "")}
+                alt="Cover preview"
+                className="h-full w-full rounded-lg object-cover"
+              />
+            </>
+          ) : (
+            <div>
+              <span className="mt-2 block text-body-xs-medium text-secondary">
+                {isDragActive ? "Drop image here to upload" : "Drag & drop image here"}
+              </span>
+            </div>
+          )}
+
+          <input {...getInputProps()} />
+        </div>
+      </div>
+      {fileRejections.length > 0 && (
+        <p className="text-body-xs-regular text-danger-primary">
+          {fileRejections[0].errors[0].code === "file-too-large"
+            ? "The image size cannot exceed 5 MB."
+            : "Please upload a file in a valid format."}
+        </p>
+      )}
+
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-1">
+        <p className="min-w-0 truncate text-body-xs-regular text-secondary">
+          File formats supported- .jpeg, .jpg, .png, .webp
+        </p>
+        <div className="flex flex-shrink-0 items-center gap-2">
+          {onRemove && value && value !== "" && (
+            <Button
+              type="button"
+              variant="danger"
+              size="md"
+              stretch="auto"
+              label="Remove"
+              onClick={handleRemove}
+              disabled={isImageUploading}
+            />
+          )}
+          <Button
+            type="button"
+            variant="secondary"
+            size="md"
+            stretch="auto"
+            label="Cancel"
+            onClick={() => {
+              setIsOpen(false);
+              setImage(null);
+            }}
+          />
+          <Button
+            type="button"
+            variant="primary"
+            size="md"
+            stretch="auto"
+            label={isImageUploading ? "Uploading" : "Upload & Save"}
+            onClick={handleSubmit}
+            disabled={!image}
+            loading={isImageUploading}
+          />
+        </div>
+      </div>
+    </div>
+  );
+
   return (
     // The popover owns the portal, positioning, outside press and Escape, so the outside-click
     // detector and the dropdown key handler go (Ruling 36).
     <div className="relative z-19">
-      <Popover open={isOpen} onOpenChange={setIsOpen}>
+      <Popover
+        open={isOpen}
+        onOpenChange={(open) => {
+          setIsOpen(open);
+          if (!open) setImage(null);
+        }}
+      >
         <PopoverTrigger
           disabled={disabled}
           render={
@@ -152,105 +270,45 @@ export function ImagePickerPopover(props: Props) {
           <PopoverBody tabIndex={0}>
             <div
               ref={imagePickerRef}
-              className="flex h-96 w-80 max-w-full flex-col overflow-auto md:h-[36rem] md:w-[36rem]"
+              className={
+                uploadOnly
+                  ? "flex h-72 w-80 max-w-full flex-col overflow-auto md:h-80 md:w-[28rem]"
+                  : "flex h-96 w-80 max-w-full flex-col overflow-auto md:h-[36rem] md:w-[36rem]"
+              }
             >
-              <Tabs variant="contained" stretch="full" layout="fill" defaultValue="images">
-                <TabsList>
-                  {TAB_OPTIONS.map((tab) => (
-                    <Tab key={tab.key} value={tab.key} label={tab.title} />
-                  ))}
-                </TabsList>
-                <div className="vertical-scrollbar mt-4 scrollbar-sm flex min-h-0 w-full flex-1 flex-col overflow-auto">
-                  <TabsPanel value="images">
-                    <div className="grid grid-cols-4 gap-4">
-                      {Object.values(STATIC_COVER_IMAGES).map((imageUrl, index) => (
-                        <button
-                          type="button"
-                          key={imageUrl}
-                          className="relative col-span-2 aspect-video md:col-span-1"
-                          aria-label={`Select cover image ${index + 1}`}
-                          onClick={() => handleStaticImageSelect(imageUrl)}
-                        >
-                          <img
-                            src={imageUrl}
-                            alt={`Cover option ${index + 1}`}
-                            className="absolute top-0 left-0 h-full w-full cursor-pointer rounded-sm object-cover transition-opacity hover:opacity-80"
-                          />
-                        </button>
-                      ))}
-                    </div>
-                  </TabsPanel>
-                  <TabsPanel value="upload">
-                    <div className="flex h-full w-full flex-col gap-y-2">
-                      <div className="flex w-full flex-1 items-center gap-3">
-                        <div
-                          {...getRootProps()}
-                          className={`relative grid h-full w-full cursor-pointer place-items-center rounded-lg p-12 text-center focus:ring-2 focus:ring-accent-strong focus:ring-offset-2 focus:outline-none ${
-                            (image === null && isDragActive) || !value
-                              ? "border-2 border-dashed border-subtle hover:bg-surface-2"
-                              : ""
-                          }`}
-                        >
-                          <div className="absolute top-0 right-1 z-40">
-                            <Button type="button" variant="tertiary" size="xs" stretch="auto" label="Edit" />
-                          </div>
-                          {image !== null || (value && value !== "") ? (
-                            <>
-                              <img
-                                src={image ? URL.createObjectURL(image) : getCoverImageDisplayURL(value, "")}
-                                alt="Cover preview"
-                                className="h-full w-full rounded-lg object-cover"
-                              />
-                            </>
-                          ) : (
-                            <div>
-                              <span className="mt-2 block text-body-xs-medium text-secondary">
-                                {isDragActive ? "Drop image here to upload" : "Drag & drop image here"}
-                              </span>
-                            </div>
-                          )}
-
-                          <input {...getInputProps()} />
-                        </div>
+              {uploadOnly ? (
+                renderUploadPanel()
+              ) : (
+                <Tabs variant="contained" stretch="full" layout="fill" defaultValue="images">
+                  <TabsList>
+                    {TAB_OPTIONS.map((tab) => (
+                      <Tab key={tab.key} value={tab.key} label={tab.title} />
+                    ))}
+                  </TabsList>
+                  <div className="vertical-scrollbar mt-4 scrollbar-sm flex min-h-0 w-full flex-1 flex-col overflow-auto">
+                    <TabsPanel value="images">
+                      <div className="grid grid-cols-4 gap-4">
+                        {Object.values(STATIC_COVER_IMAGES).map((imageUrl, index) => (
+                          <button
+                            type="button"
+                            key={imageUrl}
+                            className="relative col-span-2 aspect-video md:col-span-1"
+                            aria-label={`Select cover image ${index + 1}`}
+                            onClick={() => handleStaticImageSelect(imageUrl)}
+                          >
+                            <img
+                              src={imageUrl}
+                              alt={`Cover option ${index + 1}`}
+                              className="absolute top-0 left-0 h-full w-full cursor-pointer rounded-sm object-cover transition-opacity hover:opacity-80"
+                            />
+                          </button>
+                        ))}
                       </div>
-                      {fileRejections.length > 0 && (
-                        <p className="text-body-xs-regular text-danger-primary">
-                          {fileRejections[0].errors[0].code === "file-too-large"
-                            ? "The image size cannot exceed 5 MB."
-                            : "Please upload a file in a valid format."}
-                        </p>
-                      )}
-
-                      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-1">
-                        <p className="min-w-0 truncate text-body-xs-regular text-secondary">
-                          File formats supported- .jpeg, .jpg, .png, .webp
-                        </p>
-                        <div className="flex flex-shrink-0 items-center gap-2">
-                          <Button
-                            variant="secondary"
-                            size="md"
-                            stretch="auto"
-                            label="Cancel"
-                            onClick={() => {
-                              setIsOpen(false);
-                              setImage(null);
-                            }}
-                          />
-                          <Button
-                            variant="primary"
-                            size="md"
-                            stretch="auto"
-                            label={isImageUploading ? "Uploading" : "Upload & Save"}
-                            onClick={handleSubmit}
-                            disabled={!image}
-                            loading={isImageUploading}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </TabsPanel>
-                </div>
-              </Tabs>
+                    </TabsPanel>
+                    <TabsPanel value="upload">{renderUploadPanel()}</TabsPanel>
+                  </div>
+                </Tabs>
+              )}
             </div>
           </PopoverBody>
         </PopoverContent>

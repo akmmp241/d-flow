@@ -38,17 +38,26 @@ function ProjectCreateHeader(props: Props) {
   const [isOpen, setIsOpen] = useState(false);
   const { getIndex } = getTabIndex(ETabIndices.PROJECT_CREATE, isMobile);
 
+  const hasCoverImage = Boolean(coverImage);
+
   return (
-    <div className="group relative h-44 w-full rounded-lg">
-      <CoverImage
-        src={coverImage}
-        alt={t("project_cover_image_alt")}
-        className="absolute top-0 left-0 h-full w-full rounded-lg"
-      />
+    <div className={`group relative h-44 w-full rounded-lg ${hasCoverImage ? "" : "border border-subtle bg-layer-1"}`}>
+      {hasCoverImage && (
+        <>
+          <CoverImage
+            src={coverImage}
+            alt={t("project_cover_image_alt")}
+            className="absolute top-0 left-0 h-full w-full rounded-lg"
+          />
+          <div className="pointer-events-none absolute inset-0 rounded-lg bg-gradient-to-b from-black/30 via-transparent to-black/30" />
+        </>
+      )}
       {isClosable && (
         <div className="absolute top-2 right-2 p-2">
           <button type="button" aria-label={t("close")} onClick={handleClose} tabIndex={getIndex("close")}>
-            <CloseOutline className="h-5 w-5 text-on-color" />
+            <CloseOutline
+              className={`h-5 w-5 ${hasCoverImage ? "text-on-color" : "text-secondary hover:text-primary"}`}
+            />
           </button>
         </div>
       )}
@@ -58,9 +67,14 @@ function ProjectCreateHeader(props: Props) {
           control={control}
           render={({ field: { value, onChange } }) => (
             <ImagePickerPopover
-              label={t("change_cover")}
+              label={hasCoverImage ? t("change_cover") : "Upload cover"}
+              uploadOnly
               onChange={(data) => {
                 onChange(data);
+                handleFormOnChange?.();
+              }}
+              onRemove={() => {
+                onChange(null);
                 handleFormOnChange?.();
               }}
               value={value ?? null}

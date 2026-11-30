@@ -169,15 +169,23 @@ export function ProjectDetailsForm(props: IProjectDetailsForm) {
 
     // Handle cover image changes
     try {
-      const coverImagePayload = await handleCoverImageChange(project.cover_image_url, formData.cover_image_url, {
-        workspaceSlug: workspaceSlug.toString(),
-        entityIdentifier: project.id,
-        entityType: EFileAssetType.PROJECT_COVER,
-        isUserAsset: false,
-      });
+      if (!formData.cover_image_url) {
+        Object.assign(payload, {
+          cover_image: null,
+          cover_image_url: null,
+          cover_image_asset: null,
+        });
+      } else {
+        const coverImagePayload = await handleCoverImageChange(project.cover_image_url, formData.cover_image_url, {
+          workspaceSlug: workspaceSlug.toString(),
+          entityIdentifier: project.id,
+          entityType: EFileAssetType.PROJECT_COVER,
+          isUserAsset: false,
+        });
 
-      if (coverImagePayload) {
-        Object.assign(payload, coverImagePayload);
+        if (coverImagePayload) {
+          Object.assign(payload, coverImagePayload);
+        }
       }
     } catch (error) {
       console.error("Error handling cover image:", error);
@@ -200,11 +208,17 @@ export function ProjectDetailsForm(props: IProjectDetailsForm) {
     }, 300);
   };
 
+  const hasCoverImage = Boolean(coverImage);
+
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
-      <div className="relative h-44 w-full">
-        <div className="absolute inset-0 rounded-md bg-gradient-to-t from-black/80 via-black/50 to-transparent" />
-        <CoverImage src={coverImage} alt="Project cover image" className="h-44 w-full rounded-md" />
+      <div className={`relative h-44 w-full rounded-md ${hasCoverImage ? "" : "border border-subtle bg-layer-1"}`}>
+        {hasCoverImage && (
+          <>
+            <div className="absolute inset-0 rounded-md bg-gradient-to-t from-black/80 via-black/50 to-transparent" />
+            <CoverImage src={coverImage} alt={t("project_cover_image_alt")} className="h-44 w-full rounded-md" />
+          </>
+        )}
         <div className="absolute bottom-4 z-5 flex w-full items-end justify-between gap-3 px-4">
           <div className="flex flex-grow gap-3 truncate">
             <Controller
@@ -241,12 +255,14 @@ export function ProjectDetailsForm(props: IProjectDetailsForm) {
                 />
               )}
             />
-            <div className="flex flex-col gap-1 truncate text-on-color">
+            <div className={`flex flex-col gap-1 truncate ${hasCoverImage ? "text-on-color" : "text-primary"}`}>
               <span className="truncate text-body-md-semibold">{watch("name")}</span>
-              <span className="flex items-center gap-2 text-body-xs-regular">
+              <span className={`flex items-center gap-2 text-body-xs-regular ${hasCoverImage ? "" : "text-secondary"}`}>
                 <span>{watch("identifier")} .</span>
                 <span className="flex items-center gap-1.5">
-                  {project.network === 0 && <LockOutline className="h-2.5 w-2.5 text-on-color" />}
+                  {project.network === 0 && (
+                    <LockOutline className={`h-2.5 w-2.5 ${hasCoverImage ? "text-on-color" : "text-secondary"}`} />
+                  )}
                   {currentNetwork && t(currentNetwork?.i18n_label)}
                 </span>
               </span>
@@ -259,8 +275,10 @@ export function ProjectDetailsForm(props: IProjectDetailsForm) {
                 name="cover_image_url"
                 render={({ field: { value, onChange } }) => (
                   <ImagePickerPopover
-                    label={t("change_cover")}
+                    label={hasCoverImage ? t("change_cover") : "Upload cover"}
+                    uploadOnly
                     onChange={onChange}
+                    onRemove={() => onChange(null)}
                     value={value ?? null}
                     disabled={!isAdmin}
                     projectId={project.id}
