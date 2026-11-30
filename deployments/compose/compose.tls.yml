@@ -1,0 +1,24 @@
+# Optional Compose override for direct VPS Auto-TLS via Caddy (ports 80 & 443).
+#
+# Usage:
+#   docker compose -f docker-compose.yml -f compose.tls.yml up -d
+# Or set in `.env`:
+#   COMPOSE_FILE=docker-compose.yml:compose.tls.yml
+#   TLS_DOMAIN=dflow.example.com
+#   CERT_EMAIL=admin@example.com
+
+services:
+  web:
+    environment:
+      SITE_ADDRESS: ${TLS_DOMAIN:?Set TLS_DOMAIN in .env when using compose.tls.yml}
+      CERT_EMAIL_DIRECTIVE: ${CERT_EMAIL:+email ${CERT_EMAIL}}
+    ports:
+      - "${LISTEN_HTTP_PORT:-80}:80"
+      - "${LISTEN_HTTPS_PORT:-443}:443"
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

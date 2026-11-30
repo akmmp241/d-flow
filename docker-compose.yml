@@ -1,182 +1,197 @@
+# DFlow Source-Build Production Docker Compose
+#
+# Builds all 4 DFlow images locally from this repository and runs the same
+# 8-container topology as `deployments/compose/docker-compose.yml`.
+#
+# Quick start:
+#   1. Run `./setup.sh` (creates the single root `.env` with generated secrets)
+#   2. Run `docker compose up -d --build`
+#
+# Optional Caddy Auto-TLS (ports 80/443):
+#   docker compose -f docker-compose.yml -f deployments/compose/compose.tls.yml up -d --build
+
+x-backend-env: &backend-env
+  APP_URL: ${APP_URL:-http://localhost:8080}
+  WEB_URL: ${WEB_URL:-${APP_URL:-http://localhost:8080}}
+  DEBUG: ${DEBUG:-0}
+  SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in .env (run ./setup.sh)}
+  LIVE_SERVER_SECRET_KEY: ${LIVE_SERVER_SECRET_KEY:?Set LIVE_SERVER_SECRET_KEY in .env (run ./setup.sh)}
+  CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-}
+  GUNICORN_WORKERS: ${GUNICORN_WORKERS:-2}
+  DATABASE_URL: ${DATABASE_URL:-postgresql://${POSTGRES_USER:-dflow}:${POSTGRES_PASSWORD:-}@db:5432/${POSTGRES_DB:-dflow}}
+  REDIS_URL: ${REDIS_URL:-redis://valkey:6379/0}
+  REDIS_SSL_CERT_REQS: ${REDIS_SSL_CERT_REQS:-required}
+  REDIS_SSL_CA_CERTS: ${REDIS_SSL_CA_CERTS:-}
+  CELERY_BROKER_REDIS_DB: ${CELERY_BROKER_REDIS_DB:-1}
+  CELERY_BROKER_URL: ${CELERY_BROKER_URL:-}
+  CELERY_VISIBILITY_TIMEOUT: ${CELERY_VISIBILITY_TIMEOUT:-3600}
+  STORAGE_MODE: ${STORAGE_MODE:-local}
+  USE_MINIO: ${USE_MINIO:-}
+  AWS_REGION: ${AWS_REGION:-us-east-1}
+  AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-${STORAGE_ACCESS_KEY:-dflow}}
+  AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-${STORAGE_SECRET_KEY:-}}
+  AWS_S3_ENDPOINT_URL: ${AWS_S3_ENDPOINT_URL:-http://storage:9000}
+  AWS_S3_BUCKET_NAME: ${AWS_S3_BUCKET_NAME:-uploads}
+  FILE_SIZE_LIMIT: ${FILE_SIZE_LIMIT:-5242880}
+  MINIO_ENDPOINT_SSL: ${MINIO_ENDPOINT_SSL:-}
+  API_KEY_RATE_LIMIT: ${API_KEY_RATE_LIMIT:-60/minute}
+  AUTHENTICATION_RATE_LIMIT: ${AUTHENTICATION_RATE_LIMIT:-10/minute}
+  NUM_PROXIES: ${NUM_PROXIES:-}
+  WEBHOOK_ALLOWED_IPS: ${WEBHOOK_ALLOWED_IPS:-}
+  WEBHOOK_ALLOWED_HOSTS: ${WEBHOOK_ALLOWED_HOSTS:-}
+
 services:
   web:
-    container_name: web
     build:
       context: .
-      dockerfile: ./apps/web/Dockerfile.web
+      dockerfile: ./deployments/docker/Dockerfile.web
       args:
         DOCKER_BUILDKIT: 1
-    restart: always
+    restart: unless-stopped
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+      FILE_SIZE_LIMIT: ${FILE_SIZE_LIMIT:-5242880}
+      AWS_S3_BUCKET_NAME: ${AWS_S3_BUCKET_NAME:-uploads}
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-private_ranges}
+      CERT_EMAIL_DIRECTIVE: ${CERT_EMAIL:+email ${CERT_EMAIL}}
+      CERT_ACME_CA: ${CERT_ACME_CA:-https://acme-v02.api.letsencrypt.org/directory}
+      CERT_ACME_DNS: ${CERT_ACME_DNS:-}
+    ports:
+      - "${APP_PORT:-8080}:80"
     depends_on:
-      - api
+      api:
+        condition: service_started
+      space:
+        condition: service_started
+      live:
+        condition: service_started
 
-  admin:
-    container_name: admin
+  api:
     build:
-      context: .
-      dockerfile: ./apps/admin/Dockerfile.admin
+      context: ./apps/api
+      dockerfile: Dockerfile.api
       args:
         DOCKER_BUILDKIT: 1
-    restart: always
+    restart: unless-stopped
+    command: ./bin/docker-entrypoint-api.sh
+    environment:
+      <<: *backend-env
+      RUN_MIGRATIONS: ${RUN_MIGRATIONS:-1}
+    volumes:
+      - logs_api:/code/plane/logs
     depends_on:
-      - api
-      - web
+      db:
+        condition: service_healthy
+        required: false
+      valkey:
+        condition: service_healthy
+        required: false
+      storage:
+        condition: service_started
+        required: false
+
+  worker:
+    build:
+      context: ./apps/api
+      dockerfile: Dockerfile.api
+      args:
+        DOCKER_BUILDKIT: 1
+    restart: unless-stopped
+    command: ./bin/docker-entrypoint-worker.sh
+    environment:
+      <<: *backend-env
+      CELERY_EMBED_BEAT: ${CELERY_EMBED_BEAT:-1}
+    volumes:
+      - logs_worker:/code/plane/logs
+    depends_on:
+      db:
+        condition: service_healthy
+        required: false
+      valkey:
+        condition: service_healthy
+        required: false
+      api:
+        condition: service_started
 
   space:
-    container_name: space
     build:
       context: .
       dockerfile: ./apps/space/Dockerfile.space
       args:
         DOCKER_BUILDKIT: 1
-    restart: always
+    restart: unless-stopped
     depends_on:
-      - api
-      - web
-
-  api:
-    container_name: api
-    build:
-      context: ./apps/api
-      dockerfile: Dockerfile.api
-      args:
-        DOCKER_BUILDKIT: 1
-    restart: always
-    command: ./bin/docker-entrypoint-api.sh
-    env_file:
-      - ./apps/api/.env
-    depends_on:
-      - plane-db
-      - plane-redis
-
-  worker:
-    container_name: bgworker
-    build:
-      context: ./apps/api
-      dockerfile: Dockerfile.api
-      args:
-        DOCKER_BUILDKIT: 1
-    restart: always
-    command: ./bin/docker-entrypoint-worker.sh
-    env_file:
-      - ./apps/api/.env
-    depends_on:
-      - api
-      - plane-db
-      - plane-redis
-
-  beat-worker:
-    container_name: beatworker
-    build:
-      context: ./apps/api
-      dockerfile: Dockerfile.api
-      args:
-        DOCKER_BUILDKIT: 1
-    restart: always
-    command: ./bin/docker-entrypoint-beat.sh
-    env_file:
-      - ./apps/api/.env
-    depends_on:
-      - api
-      - plane-db
-      - plane-redis
-
-  migrator:
-    container_name: plane-migrator
-    build:
-      context: ./apps/api
-      dockerfile: Dockerfile.api
-      args:
-        DOCKER_BUILDKIT: 1
-    restart: no
-    command: ./bin/docker-entrypoint-migrator.sh
-    env_file:
-      - ./apps/api/.env
-    depends_on:
-      - plane-db
-      - plane-redis
+      api:
+        condition: service_started
 
   live:
-    container_name: plane-live
     build:
       context: .
       dockerfile: ./apps/live/Dockerfile.live
       args:
         DOCKER_BUILDKIT: 1
-    restart: always
-    env_file:
-      - ./apps/live/.env
+    restart: unless-stopped
+    stop_grace_period: 30s
     environment:
-      PORT: ${LIVE_PORT:-3000}
-      API_BASE_URL: ${API_BASE_URL:-http://api:8000}
-      WEB_BASE_URL: ${WEB_BASE_URL:-http://web:3000}
-      REDIS_HOST: ${REDIS_HOST:-plane-redis}
-      REDIS_URL: ${REDIS_URL:-redis://plane-redis:6379/}
+      API_BASE_URL: http://api:8000
+      LIVE_SERVER_SECRET_KEY: ${LIVE_SERVER_SECRET_KEY:?Set LIVE_SERVER_SECRET_KEY in .env (run ./setup.sh)}
+      REDIS_URL: ${REDIS_URL:-redis://valkey:6379/0}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-${APP_URL:-http://localhost:8080}}
     depends_on:
-      - api
-      - plane-redis
+      api:
+        condition: service_started
+      valkey:
+        condition: service_healthy
+        required: false
 
-  plane-db:
-    container_name: plane-db
+  # ---------------------------------------------------------------------------
+  # Bundled Infrastructure (controlled via COMPOSE_PROFILES=db,valkey,storage)
+  # ---------------------------------------------------------------------------
+  db:
+    profiles: ["db"]
     image: postgres:15.7-alpine
-    restart: always
+    restart: unless-stopped
     command: postgres -c 'max_connections=1000'
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-dflow}
+      POSTGRES_DB: ${POSTGRES_DB:-dflow}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+      PGDATA: /var/lib/postgresql/data
     volumes:
       - pgdata:/var/lib/postgresql/data
-    env_file:
-      - .env
-    environment:
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_DB: ${POSTGRES_DB}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      PGDATA: /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-dflow} -d ${POSTGRES_DB:-dflow}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
-  plane-redis:
-    container_name: plane-redis
+  valkey:
+    profiles: ["valkey"]
     image: valkey/valkey:7.2.11-alpine
-    restart: always
+    restart: unless-stopped
     command: valkey-server --appendonly yes --appendfsync everysec --maxmemory-policy noeviction
     volumes:
-      - redisdata:/data
+      - valkeydata:/data
     healthcheck:
       test: ["CMD", "valkey-cli", "ping"]
       interval: 5s
       timeout: 3s
       retries: 10
 
-  plane-minio:
-    container_name: plane-minio
+  storage:
+    profiles: ["storage"]
     image: docker.io/pgsty/silo:RELEASE.2026-09-16T00-00-00Z
-    restart: always
+    restart: unless-stopped
     command: server /export --console-address ":9090"
+    environment:
+      MINIO_ROOT_USER: ${AWS_ACCESS_KEY_ID:-${STORAGE_ACCESS_KEY:-dflow}}
+      MINIO_ROOT_PASSWORD: ${AWS_SECRET_ACCESS_KEY:-${STORAGE_SECRET_KEY:-}}
     volumes:
       - uploads:/export
-    environment:
-      MINIO_ROOT_USER: ${AWS_ACCESS_KEY_ID}
-      MINIO_ROOT_PASSWORD: ${AWS_SECRET_ACCESS_KEY}
-
-  # Comment this if you already have a reverse proxy running
-  proxy:
-    container_name: proxy
-    build:
-      context: ./apps/proxy
-      dockerfile: Dockerfile.ce
-    restart: always
-    env_file:
-      - .env
-    ports:
-      - ${LISTEN_HTTP_PORT}:80
-      - ${LISTEN_HTTPS_PORT}:443
-    environment:
-      FILE_SIZE_LIMIT: ${FILE_SIZE_LIMIT:-5242880}
-      BUCKET_NAME: ${AWS_S3_BUCKET_NAME:-uploads}
-    depends_on:
-      - web
-      - api
-      - space
-      - admin
 
 volumes:
   pgdata:
-  redisdata:
+  valkeydata:
   uploads:
+  logs_api:
+  logs_worker:

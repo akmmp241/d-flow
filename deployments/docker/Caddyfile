@@ -1,0 +1,99 @@
+{
+	{$CERT_EMAIL_DIRECTIVE}
+	acme_ca {$CERT_ACME_CA:https://acme-v02.api.letsencrypt.org/directory}
+	{$CERT_ACME_DNS}
+
+	order rate_limit before file_server
+
+	servers {
+		max_header_size 25MB
+		client_ip_headers X-Forwarded-For X-Real-IP
+		trusted_proxies static {$TRUSTED_PROXIES:private_ranges}
+	}
+}
+
+# Internal healthcheck listener independent of SITE_ADDRESS / TLS mode
+:2080 {
+	respond /healthz "ok" 200
+}
+
+{$SITE_ADDRESS::80} {
+	request_body {
+		max_size {$FILE_SIZE_LIMIT:5242880}
+	}
+
+	# Public Spaces (React Router SSR)
+	redir /spaces /spaces/ permanent
+	handle /spaces/* {
+		reverse_proxy {$SPACE_UPSTREAM:space:3000}
+	}
+
+	# Real-time Collaboration (Hocuspocus)
+	handle /live/* {
+		reverse_proxy {$LIVE_UPSTREAM:live:3000}
+	}
+
+	# Backend API, Authentication, & Django Static Assets
+	handle /api/* {
+		reverse_proxy {$API_UPSTREAM:api:8000}
+	}
+	handle /auth/* {
+		reverse_proxy {$API_UPSTREAM:api:8000}
+	}
+	handle /static/* {
+		reverse_proxy {$API_UPSTREAM:api:8000}
+	}
+
+	# Local S3-compatible object storage (used when STORAGE_MODE=local / USE_MINIO=1)
+	handle /{$AWS_S3_BUCKET_NAME:uploads}/* {
+		reverse_proxy {$STORAGE_UPSTREAM:storage:9000}
+	}
+	handle /{$AWS_S3_BUCKET_NAME:uploads} {
+		reverse_proxy {$STORAGE_UPSTREAM:storage:9000}
+	}
+
+	# Admin SPA (/god-mode)
+	redir /god-mode /god-mode/ permanent
+	handle /god-mode/* {
+		root * /usr/share/caddy/html
+
+		rate_limit {
+			zone admin_static {
+				key {client_ip}
+				events 300
+				window 1m
+			}
+		}
+
+		header {
+			X-Frame-Options "DENY"
+			X-Content-Type-Options "nosniff"
+			X-XSS-Protection "1; mode=block"
+		}
+
+		try_files {path} /god-mode/index.html
+		file_server
+	}
+
+	# Web SPA (/)
+	handle {
+		root * /usr/share/caddy/html
+
+		rate_limit {
+			zone web_static {
+				key {client_ip}
+				events 3000
+				window 1m
+			}
+		}
+
+		header {
+			X-Frame-Options "DENY"
+			X-Content-Type-Options "nosniff"
+			X-XSS-Protection "1; mode=block"
+		}
+
+		try_files {path} /index.html
+		file_server
+	}
+}

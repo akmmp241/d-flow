@@ -1,0 +1,185 @@
+# DFlow Production Docker Compose
+#
+# Quick start:
+#   1. Run `./dflow.sh init` (or copy `.env.example` to `.env` and fill required secrets)
+#   2. Run `docker compose up -d`
+#
+# Architecture:
+#   - 5 always-on application containers (4 images): web, api, worker, space, live
+#   - 3 optional bundled infrastructure containers controlled by COMPOSE_PROFILES:
+#     db, valkey, storage (all enabled by default in `.env`)
+#
+# Port & TLS:
+#   - Default exposes HTTP on `${APP_PORT:-8080}` (ideal behind Nginx, Traefik, Cloudflare, Coolify)
+#   - For direct VPS Auto-TLS (ports 80/443), add `-f compose.tls.yml` or set
+#     `COMPOSE_FILE=docker-compose.yml:compose.tls.yml` in `.env`
+
+x-backend-env: &backend-env
+  APP_URL: ${APP_URL:-http://localhost:8080}
+  WEB_URL: ${WEB_URL:-${APP_URL:-http://localhost:8080}}
+  DEBUG: ${DEBUG:-0}
+  SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in .env (run ./dflow.sh init)}
+  LIVE_SERVER_SECRET_KEY: ${LIVE_SERVER_SECRET_KEY:?Set LIVE_SERVER_SECRET_KEY in .env (run ./dflow.sh init)}
+  CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-}
+  GUNICORN_WORKERS: ${GUNICORN_WORKERS:-2}
+  # Database
+  DATABASE_URL: ${DATABASE_URL:-postgresql://${POSTGRES_USER:-dflow}:${POSTGRES_PASSWORD:-}@db:5432/${POSTGRES_DB:-dflow}}
+  # Valkey / Redis (Celery broker automatically uses DB 1 derived from REDIS_URL)
+  REDIS_URL: ${REDIS_URL:-redis://valkey:6379/0}
+  REDIS_SSL_CERT_REQS: ${REDIS_SSL_CERT_REQS:-required}
+  REDIS_SSL_CA_CERTS: ${REDIS_SSL_CA_CERTS:-}
+  CELERY_BROKER_REDIS_DB: ${CELERY_BROKER_REDIS_DB:-1}
+  CELERY_BROKER_URL: ${CELERY_BROKER_URL:-}
+  CELERY_VISIBILITY_TIMEOUT: ${CELERY_VISIBILITY_TIMEOUT:-3600}
+  # Object Storage (defaults to bundled Silo in `local` mode; set STORAGE_MODE=s3 for external S3/R2)
+  STORAGE_MODE: ${STORAGE_MODE:-local}
+  USE_MINIO: ${USE_MINIO:-}
+  AWS_REGION: ${AWS_REGION:-us-east-1}
+  AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-${STORAGE_ACCESS_KEY:-dflow}}
+  AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-${STORAGE_SECRET_KEY:-}}
+  AWS_S3_ENDPOINT_URL: ${AWS_S3_ENDPOINT_URL:-http://storage:9000}
+  AWS_S3_BUCKET_NAME: ${AWS_S3_BUCKET_NAME:-uploads}
+  FILE_SIZE_LIMIT: ${FILE_SIZE_LIMIT:-5242880}
+  MINIO_ENDPOINT_SSL: ${MINIO_ENDPOINT_SSL:-}
+  # Rate limits, proxies, & webhook security
+  API_KEY_RATE_LIMIT: ${API_KEY_RATE_LIMIT:-60/minute}
+  AUTHENTICATION_RATE_LIMIT: ${AUTHENTICATION_RATE_LIMIT:-10/minute}
+  NUM_PROXIES: ${NUM_PROXIES:-}
+  WEBHOOK_ALLOWED_IPS: ${WEBHOOK_ALLOWED_IPS:-}
+  WEBHOOK_ALLOWED_HOSTS: ${WEBHOOK_ALLOWED_HOSTS:-}
+
+services:
+  web:
+    image: ${IMAGE_REGISTRY:-ghcr.io/akmmp241}/d-flow-web:${DFLOW_VERSION:-latest}
+    restart: unless-stopped
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+      FILE_SIZE_LIMIT: ${FILE_SIZE_LIMIT:-5242880}
+      AWS_S3_BUCKET_NAME: ${AWS_S3_BUCKET_NAME:-uploads}
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-private_ranges}
+      CERT_EMAIL_DIRECTIVE: ${CERT_EMAIL:+email ${CERT_EMAIL}}
+      CERT_ACME_CA: ${CERT_ACME_CA:-https://acme-v02.api.letsencrypt.org/directory}
+      CERT_ACME_DNS: ${CERT_ACME_DNS:-}
+    ports:
+      - "${APP_PORT:-8080}:80"
+    depends_on:
+      api:
+        condition: service_started
+      space:
+        condition: service_started
+      live:
+        condition: service_started
+
+  api:
+    image: ${IMAGE_REGISTRY:-ghcr.io/akmmp241}/d-flow-api:${DFLOW_VERSION:-latest}
+    restart: unless-stopped
+    command: ./bin/docker-entrypoint-api.sh
+    environment:
+      <<: *backend-env
+      RUN_MIGRATIONS: ${RUN_MIGRATIONS:-1}
+    volumes:
+      - logs_api:/code/plane/logs
+    depends_on:
+      db:
+        condition: service_healthy
+        required: false
+      valkey:
+        condition: service_healthy
+        required: false
+      storage:
+        condition: service_started
+        required: false
+
+  worker:
+    image: ${IMAGE_REGISTRY:-ghcr.io/akmmp241}/d-flow-api:${DFLOW_VERSION:-latest}
+    restart: unless-stopped
+    command: ./bin/docker-entrypoint-worker.sh
+    environment:
+      <<: *backend-env
+      CELERY_EMBED_BEAT: ${CELERY_EMBED_BEAT:-1}
+    volumes:
+      - logs_worker:/code/plane/logs
+    depends_on:
+      db:
+        condition: service_healthy
+        required: false
+      valkey:
+        condition: service_healthy
+        required: false
+      api:
+        condition: service_started
+
+  space:
+    image: ${IMAGE_REGISTRY:-ghcr.io/akmmp241}/d-flow-space:${DFLOW_VERSION:-latest}
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_started
+
+  live:
+    image: ${IMAGE_REGISTRY:-ghcr.io/akmmp241}/d-flow-live:${DFLOW_VERSION:-latest}
+    restart: unless-stopped
+    stop_grace_period: 30s
+    environment:
+      API_BASE_URL: http://api:8000
+      LIVE_SERVER_SECRET_KEY: ${LIVE_SERVER_SECRET_KEY:?Set LIVE_SERVER_SECRET_KEY in .env (run ./dflow.sh init)}
+      REDIS_URL: ${REDIS_URL:-redis://valkey:6379/0}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-${APP_URL:-http://localhost:8080}}
+    depends_on:
+      api:
+        condition: service_started
+      valkey:
+        condition: service_healthy
+        required: false
+
+  # ---------------------------------------------------------------------------
+  # Bundled Infrastructure (controlled via COMPOSE_PROFILES=db,valkey,storage)
+  # ---------------------------------------------------------------------------
+  db:
+    profiles: ["db"]
+    image: postgres:15.7-alpine
+    restart: unless-stopped
+    command: postgres -c 'max_connections=1000'
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-dflow}
+      POSTGRES_DB: ${POSTGRES_DB:-dflow}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+      PGDATA: /var/lib/postgresql/data
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-dflow} -d ${POSTGRES_DB:-dflow}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  valkey:
+    profiles: ["valkey"]
+    image: valkey/valkey:7.2.11-alpine
+    restart: unless-stopped
+    command: valkey-server --appendonly yes --appendfsync everysec --maxmemory-policy noeviction
+    volumes:
+      - valkeydata:/data
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  storage:
+    profiles: ["storage"]
+    image: docker.io/pgsty/silo:RELEASE.2026-09-16T00-00-00Z
+    restart: unless-stopped
+    command: server /export --console-address ":9090"
+    environment:
+      MINIO_ROOT_USER: ${AWS_ACCESS_KEY_ID:-${STORAGE_ACCESS_KEY:-dflow}}
+      MINIO_ROOT_PASSWORD: ${AWS_SECRET_ACCESS_KEY:-${STORAGE_SECRET_KEY:-}}
+    volumes:
+      - uploads:/export
+
+volumes:
+  pgdata:
+  valkeydata:
+  uploads:
+  logs_api:
+  logs_worker:

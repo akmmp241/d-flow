@@ -25,6 +25,11 @@ on:
         required: false
         default: false
         type: boolean
+      buildAio:
+        description: "Also build the optional All-In-One (d-flow-aio) image (always built on Release)"
+        required: false
+        default: false
+        type: boolean
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -37,6 +42,7 @@ env:
   REGISTRY: ghcr.io
   TARGET_BRANCH: ${{ github.ref_name }}
   ARM64_BUILD: ${{ github.event.inputs.arm64 }}
+  BUILD_AIO: ${{ github.event.inputs.buildAio }}
   BUILD_TYPE: ${{ github.event.inputs.build_type }}
   RELEASE_VERSION: ${{ github.event.inputs.releaseVersion }}
   IS_PRERELEASE: ${{ github.event.inputs.isPrerelease }}
@@ -54,6 +60,8 @@ jobs:
       is_prerelease: ${{ steps.vars.outputs.IS_PRERELEASE }}
       build_matrix: ${{ steps.vars.outputs.BUILD_MATRIX }}
       services_matrix: ${{ steps.vars.outputs.SERVICES_MATRIX }}
+      archs_matrix: ${{ steps.vars.outputs.ARCHS_MATRIX }}
+      build_aio: ${{ steps.vars.outputs.BUILD_AIO }}
 
     steps:
       - id: vars
@@ -82,12 +90,10 @@ jobs:
           fi
 
           SERVICES='[
-            {"service":"admin","image":"d-flow-admin","context":".","dockerfile":"./apps/admin/Dockerfile.admin","timeout":90},
-            {"service":"web","image":"d-flow-web","context":".","dockerfile":"./apps/web/Dockerfile.web","timeout":90},
+            {"service":"web","image":"d-flow-web","context":".","dockerfile":"./deployments/docker/Dockerfile.web","timeout":90},
             {"service":"space","image":"d-flow-space","context":".","dockerfile":"./apps/space/Dockerfile.space","timeout":90},
             {"service":"live","image":"d-flow-live","context":".","dockerfile":"./apps/live/Dockerfile.live","timeout":90},
-            {"service":"api","image":"d-flow-api","context":"./apps/api","dockerfile":"./apps/api/Dockerfile.api","timeout":60},
-            {"service":"proxy","image":"d-flow-proxy","context":"./apps/proxy","dockerfile":"./apps/proxy/Dockerfile.ce","timeout":60}
+            {"service":"api","image":"d-flow-api","context":"./apps/api","dockerfile":"./apps/api/Dockerfile.api","timeout":60}
           ]'
 
           if [ "$ARM64_BUILD" == "true" ] || ([ "$BUILD_TYPE" == "Release" ] && [ "$IS_PRERELEASE" != "true" ]); then
@@ -103,6 +109,12 @@ jobs:
 
           BUILD_MATRIX=$(jq -cn --argjson s "$SERVICES" --argjson a "$ARCHS" '[ $s[] as $svc | $a[] as $arch | ($svc + $arch) ]')
           SERVICES_COMPACT=$(jq -cn --argjson s "$SERVICES" '$s')
+          ARCHS_COMPACT=$(jq -cn --argjson a "$ARCHS" '$a')
+
+          RUN_AIO="false"
+          if [ "$BUILD_AIO" == "true" ] || [ "$BUILD_TYPE" == "Release" ]; then
+            RUN_AIO="true"
+          fi
 
           echo "IMAGE_TAG=${IMAGE_TAG}" >> "$GITHUB_OUTPUT"
           echo "EXTRA_TAGS=${EXTRA_TAGS}" >> "$GITHUB_OUTPUT"
@@ -110,6 +122,8 @@ jobs:
           echo "IS_PRERELEASE=${IS_PRERELEASE}" >> "$GITHUB_OUTPUT"
           echo "BUILD_MATRIX=${BUILD_MATRIX}" >> "$GITHUB_OUTPUT"
           echo "SERVICES_MATRIX=${SERVICES_COMPACT}" >> "$GITHUB_OUTPUT"
+          echo "ARCHS_MATRIX=${ARCHS_COMPACT}" >> "$GITHUB_OUTPUT"
+          echo "BUILD_AIO=${RUN_AIO}" >> "$GITHUB_OUTPUT"
 
   build_push:
     name: Build ${{ matrix.service }} (${{ matrix.arch }})
@@ -230,15 +244,138 @@ jobs:
           docker buildx imagetools create "${TAG_ARGS[@]}" "${DIGEST_REFS[@]}"
           docker buildx imagetools inspect "${IMAGE_REF}:${IMAGE_TAG}"
 
+  build_aio:
+    if: ${{ needs.setup.outputs.build_aio == 'true' }}
+    name: Build aio (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    needs: [setup, merge_manifest]
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.archs_matrix) }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+        with:
+          driver: docker-container
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push AIO by digest
+        id: build
+        uses: docker/build-push-action@d08e5c354a6adb9ed34480a06d141179aa583294 # v7.0.0
+        with:
+          context: .
+          file: ./deployments/aio/Dockerfile
+          platforms: ${{ matrix.platform }}
+          sbom: true
+          build-args: |
+            IMAGE_REGISTRY=${{ env.REGISTRY }}/${{ needs.setup.outputs.image_owner }}
+            DFLOW_VERSION=${{ needs.setup.outputs.image_tag }}
+          labels: |
+            org.opencontainers.image.title=DFlow All-In-One
+            org.opencontainers.image.description=DFlow open-source project management by Doscom (Dinus Open Source Community)
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.url=https://github.com/${{ github.repository }}
+            org.opencontainers.image.licenses=AGPL-3.0-only
+            org.opencontainers.image.vendor=Doscom (Dinus Open Source Community)
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=${{ needs.setup.outputs.image_tag }}
+          outputs: type=image,name=${{ env.REGISTRY }}/${{ needs.setup.outputs.image_owner }}/d-flow-aio,push-by-digest=true,name-canonical=true,push=true
+
+      - name: Export image digest
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          mkdir -p /tmp/digests
+          digest_file="${DIGEST#sha256:}"
+          touch "/tmp/digests/${digest_file}"
+
+      - name: Upload digest artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: digest-aio-${{ matrix.arch }}
+          path: /tmp/digests/*
+          if-no-files-found: error
+          retention-days: 1
+
+  merge_aio_manifest:
+    if: ${{ needs.setup.outputs.build_aio == 'true' }}
+    name: Merge Manifest (aio)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    needs: [setup, build_aio]
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Download digest artifacts
+        uses: actions/download-artifact@v7
+        with:
+          path: /tmp/digests
+          pattern: digest-aio-*
+          merge-multiple: true
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Create and push multi-arch AIO manifest
+        env:
+          IMAGE_REF: ${{ env.REGISTRY }}/${{ needs.setup.outputs.image_owner }}/d-flow-aio
+          IMAGE_TAG: ${{ needs.setup.outputs.image_tag }}
+          EXTRA_TAGS: ${{ needs.setup.outputs.extra_tags }}
+        run: |
+          TAG_ARGS=(-t "${IMAGE_REF}:${IMAGE_TAG}")
+          if [ -n "$EXTRA_TAGS" ]; then
+            for tag in $EXTRA_TAGS; do
+              TAG_ARGS+=(-t "${IMAGE_REF}:${tag}")
+            done
+          fi
+
+          DIGEST_REFS=()
+          for file in /tmp/digests/*; do
+            digest=$(basename "$file")
+            DIGEST_REFS+=("${IMAGE_REF}@sha256:${digest}")
+          done
+
+          docker buildx imagetools create "${TAG_ARGS[@]}" "${DIGEST_REFS[@]}"
+          docker buildx imagetools inspect "${IMAGE_REF}:${IMAGE_TAG}"
+
   publish_release:
     if: ${{ needs.setup.outputs.build_type == 'Release' }}
     name: Publish GitHub Release
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    needs: [setup, merge_manifest]
+    needs: [setup, merge_manifest, merge_aio_manifest]
     permissions:
       contents: write
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
       - name: Create GitHub Release
         uses: softprops/action-gh-release@153bb8e04406b158c6c84fc1615b65b24149a1fe # v2.6.1
         with:
@@ -248,3 +385,8 @@ jobs:
           draft: false
           prerelease: ${{ needs.setup.outputs.is_prerelease == 'true' }}
           generate_release_notes: true
+          files: |
+            deployments/compose/docker-compose.yml
+            deployments/compose/compose.tls.yml
+            deployments/compose/.env.example
+            scripts/dflow.sh
