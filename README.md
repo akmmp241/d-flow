@@ -33,18 +33,26 @@ contributors.
 >
 > "Plane" and the Plane logo are trademarks of Plane Software, Inc.
 
+## Self-hosting quick start
+
+Deploy DFlow with Docker Compose (8 containers from 4 prebuilt images, single `.env` with 5 required variables, bundled or external PostgreSQL/Valkey/S3 via `COMPOSE_PROFILES`, and single-port HTTP `:8080` or optional Caddy Auto-TLS):
+
+- **Docker Compose (recommended):** [deployments/compose/README.md](deployments/compose/README.md)
+- **All-In-One container (optional):** [deployments/aio/README.md](deployments/aio/README.md)
+- **Architecture & env design:** [docs/deployment-design.md](docs/deployment-design.md)
+
 ## Development quick start
 
 ### Requirements
 
-- Docker Engine with Docker Compose (`docker-compose-local.yml` runs the API, workers,
-  Postgres, Valkey, and S3-compatible object storage)
+- Docker Engine with Docker Compose (`docker-compose-local.yml` runs the API, worker+beat,
+  Postgres, Valkey, and S3-compatible object storage from the single root `.env`)
 - Node.js 22.22.0 or newer (pinned in `.node-version` and `.mise.toml`)
 - Corepack (`corepack enable pnpm`; version pinned in `package.json`)
 - Python 3.12 and [uv](https://docs.astral.sh/uv/) (only needed to run the API outside Docker)
 - At least 12 GB of RAM recommended for the complete local stack
 
-Clone the repository and prepare the local environment:
+Clone the repository and prepare the single root `.env` + workspace dependencies:
 
 ```sh
 git clone https://github.com/akmmp241/d-flow.git
